@@ -42,6 +42,7 @@ export default function ExternalAudioPlayer({
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
+      audioRef.current.load();
     }
   }, [entregaNum, normalizedUrl]);
 
@@ -56,19 +57,21 @@ export default function ExternalAudioPlayer({
     return `${m}:${s.toString().padStart(2, "0")}`;
   };
 
-  const handleToggle = () => {
+  const handleToggle = async () => {
     const el = audioRef.current;
     if (!el) return;
     setLoadError("");
-    if (el.paused) {
-      el.playbackRate = playbackRate;
-      el.play().catch(() => {
-        setLoadError(
-          "No se pudo reproducir el archivo de audio desde esa URL. Verifica que el enlace sea público y apunte directo al archivo de audio."
-        );
-      });
-    } else {
+    if (!el.paused) {
       el.pause();
+      return;
+    }
+    try {
+      el.playbackRate = playbackRate;
+      await el.play();
+    } catch {
+      setLoadError(
+        "No se pudo reproducir el archivo desde esa URL. Verifica que el enlace sea público y apunte directo al archivo de audio."
+      );
     }
   };
 
@@ -102,7 +105,7 @@ export default function ExternalAudioPlayer({
         onError={() => {
           setPlaying(false);
           setLoadError(
-            "El servidor externo no permitió cargar o reproducir este archivo de audio (revisa que el enlace sea directo y público)."
+            "El servidor externo no permitió cargar o reproducir el archivo de audio (revisa que el enlace sea directo y público)."
           );
         }}
         onLoadedMetadata={(e) => {
@@ -118,23 +121,23 @@ export default function ExternalAudioPlayer({
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <span
-            className={`w-8 h-8 rounded-full flex items-center justify-center bg-[#8C4A27]/15 ${accentClass}`}
+            className={`w-8 h-8 rounded-full flex items-center justify-center bg-[#8C4A27]/15 shrink-0 ${accentClass}`}
           >
             <Headphones className="w-4 h-4" />
           </span>
-          <div>
+          <div className="min-w-0">
             <p className={`text-xs uppercase tracking-wider font-semibold ${accentClass}`}>
               Audio de la entrega
             </p>
-            <p className={`text-xs truncate max-w-[240px] sm:max-w-[380px] ${mutedClass}`}>
+            <p className={`text-xs truncate ${mutedClass}`}>
               Entrega {entregaNum} · {title}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 text-xs">
+        <div className="flex items-center gap-1 text-xs shrink-0">
           <Volume2 className={`w-3.5 h-3.5 mr-0.5 ${mutedClass}`} />
           {[0.9, 1, 1.15].map((spd) => (
             <button
@@ -163,7 +166,7 @@ export default function ExternalAudioPlayer({
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#8C4A27] text-white hover:bg-[#733B1E] transition shrink-0"
         >
           {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-          <span>{playing ? "Pausar" : "Escuchar audio"}</span>
+          <span>{playing ? "Pausar" : "Play"}</span>
         </button>
 
         <input

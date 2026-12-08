@@ -45,6 +45,7 @@ import {
   YAxis,
 } from "recharts";
 import { Chapter, CommentRow, SiteSettings, SubscriberRow, VisitRow } from "@/types";
+import ExternalAudioPlayer from "@/components/ExternalAudioPlayer";
 
 type AdminTab = "analitica" | "entregas" | "whatsapp" | "ajustes";
 type ContentSubTab = "capitulos" | "comentarios" | "suscriptores";
@@ -1399,6 +1400,15 @@ export default function AdminDashboard() {
                       }
                       className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] text-sm font-mono"
                     />
+                    {editingChapter.audio_url && (
+                      <div className="mt-3">
+                        <ExternalAudioPlayer
+                          entregaNum={editingChapter.entrega_num}
+                          title={editingChapter.title || "Vista previa de audio"}
+                          audioUrl={editingChapter.audio_url}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex justify-end gap-2 pt-2">

@@ -8,8 +8,6 @@ export function normalizeExternalAudioUrl(rawUrl?: string | null): string {
       return "";
     }
 
-    // Convertir enlaces de compartir de Google Drive a enlace directo de descarga/reproducción
-    // Ej.: https://drive.google.com/file/d/<ID>/view?usp=sharing -> https://drive.google.com/uc?export=download&id=<ID>
     if (parsed.hostname === "drive.google.com") {
       const fileMatch = parsed.pathname.match(/\/file\/d\/([^/]+)/);
       if (fileMatch && fileMatch[1]) {
@@ -21,7 +19,6 @@ export function normalizeExternalAudioUrl(rawUrl?: string | null): string {
       }
     }
 
-    // Convertir enlaces de Dropbox (?dl=0 -> ?raw=1)
     if (parsed.hostname.endsWith("dropbox.com")) {
       parsed.searchParams.delete("dl");
       parsed.searchParams.set("raw", "1");
@@ -30,7 +27,6 @@ export function normalizeExternalAudioUrl(rawUrl?: string | null): string {
 
     return parsed.toString();
   } catch {
-    // Permitir rutas locales relativas si empiezan con /
     if (trimmed.startsWith("/")) return trimmed;
     return "";
   }
