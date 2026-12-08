@@ -13,6 +13,7 @@ import {
   VisitRow,
 } from "@/types";
 import { normalizeExternalAudioUrl } from "@/lib/audio-url";
+import { normalizeExternalImageUrl } from "@/lib/image-url";
 
 function getConnectionString(): string {
   return (
@@ -63,11 +64,13 @@ export async function ensureDatabaseReady(): Promise<void> {
         next_teaser TEXT NOT NULL DEFAULT '',
         reading_minutes INTEGER NOT NULL DEFAULT 6,
         audio_url TEXT NOT NULL DEFAULT '',
+        image_url TEXT NOT NULL DEFAULT '',
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
 
     await sql`ALTER TABLE chapters ADD COLUMN IF NOT EXISTS audio_url TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE chapters ADD COLUMN IF NOT EXISTS image_url TEXT NOT NULL DEFAULT ''`;
 
     await sql`
       CREATE TABLE IF NOT EXISTS visits (
@@ -240,6 +243,7 @@ function mapChapterRow(row: Record<string, unknown>, includeDraftBody: boolean):
     next_teaser: String(row.next_teaser ?? ""),
     reading_minutes: Number(row.reading_minutes ?? 6),
     audio_url: includeDraftBody || status === "publicada" ? normalizeExternalAudioUrl(rawAudio) : "",
+    image_url: normalizeExternalImageUrl(String(row.image_url ?? "")),
   };
 }
 
@@ -252,6 +256,7 @@ export async function getChapters(includeDraftBody = false): Promise<Chapter[]> 
         includeDraftBody || ch.status === "publicada"
           ? normalizeExternalAudioUrl(ch.audio_url)
           : "",
+      image_url: normalizeExternalImageUrl(ch.image_url),
     }));
   }
   await ensureDatabaseReady();
@@ -274,6 +279,7 @@ export async function getChapterByNum(
         includeDraftBody || found.status === "publicada"
           ? normalizeExternalAudioUrl(found.audio_url)
           : "",
+      image_url: normalizeExternalImageUrl(found.image_url),
     };
   }
   await ensureDatabaseReady();
@@ -290,19 +296,20 @@ export async function upsertChapter(ch: Chapter): Promise<Chapter> {
   const readingMinutes = ch.reading_minutes || Math.max(3, Math.ceil(words / 210));
   const status: ChapterStatus = ch.status === "publicada" ? "publicada" : "proximamente";
   const cleanAudioUrl = normalizeExternalAudioUrl(ch.audio_url);
+  const cleanImageUrl = normalizeExternalImageUrl(ch.image_url);
 
   const rows = await sql`
     INSERT INTO chapters (
       entrega_num, book_num, book_title, title, chapter_label, subtitle,
       publish_date, status, epigraph, intro_note, body, quote, question,
-      next_teaser, reading_minutes, audio_url, updated_at
+      next_teaser, reading_minutes, audio_url, image_url, updated_at
     )
     VALUES (
       ${ch.entrega_num}, ${ch.book_num || 1}, ${ch.book_title || "Baudilio"},
       ${ch.title}, ${ch.chapter_label || ""}, ${ch.subtitle || ""},
       ${ch.publish_date || ""}, ${status}, ${ch.epigraph || ""},
       ${ch.intro_note || ""}, ${ch.body || ""}, ${ch.quote || ""},
-      ${ch.question || ""}, ${ch.next_teaser || ""}, ${readingMinutes}, ${cleanAudioUrl}, NOW()
+      ${ch.question || ""}, ${ch.next_teaser || ""}, ${readingMinutes}, ${cleanAudioUrl}, ${cleanImageUrl}, NOW()
     )
     ON CONFLICT (entrega_num) DO UPDATE SET
       book_num = EXCLUDED.book_num,
@@ -320,6 +327,7 @@ export async function upsertChapter(ch: Chapter): Promise<Chapter> {
       next_teaser = EXCLUDED.next_teaser,
       reading_minutes = EXCLUDED.reading_minutes,
       audio_url = EXCLUDED.audio_url,
+      image_url = EXCLUDED.image_url,
       updated_at = NOW()
     RETURNING *
   `;

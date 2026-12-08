@@ -23,6 +23,7 @@ import {
 import { Chapter, SiteSettings } from "@/types";
 import { SERIES_ROADMAP } from "@/data/series-roadmap";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import { resolveChapterImage } from "@/lib/image-url";
 
 type ThemeMode = "papel" | "sepia" | "noche";
 
@@ -631,6 +632,15 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
                   }`}
                 >
                   <div>
+                    <div className="mb-3.5 overflow-hidden rounded-xl bg-[#F8F1E5] border border-black/5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={resolveChapterImage(ch.entrega_num, ch.image_url).src}
+                        alt={`Ilustración de Entrega ${ch.entrega_num}: ${ch.title}`}
+                        loading="lazy"
+                        className="w-full h-auto block object-cover aspect-[4/3]"
+                      />
+                    </div>
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className={`font-semibold uppercase tracking-wider ${themeClasses.accent}`}>
                         Entrega {ch.entrega_num} · {ch.chapter_label}

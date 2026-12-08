@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ReaderApp from "@/components/ReaderApp";
 import { getChapterByNum, getChapters, getSettings } from "@/lib/db";
+import { resolveChapterImage } from "@/lib/image-url";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -20,6 +21,7 @@ export async function generateMetadata({
     chapter.subtitle ||
     chapter.quote ||
     "Novela por entregas semanales de Moris Polanco.";
+  const imgSrc = resolveChapterImage(chapter.entrega_num, chapter.image_url).src;
   return {
     title,
     description,
@@ -28,6 +30,7 @@ export async function generateMetadata({
       description,
       type: "article",
       locale: "es_GT",
+      images: [{ url: imgSrc, alt: title }],
     },
   };
 }

@@ -1,6 +1,4 @@
-# La libreta de Baudilio (v6 · Audio en Servidor Externo)
+# La libreta de Baudilio (v10 · Imagen Externa por Entrega con Ilustración por Defecto)
 
-Aplicación web editorial completa en **Next.js 14 (App Router) + Tailwind CSS + Recharts + Neon PostgreSQL** para publicar *La libreta de Baudilio* de **Moris Polanco**.
-
-- **Audio externo por entrega (`audio_url`):** Cada entrega puede reproducir un archivo de audio alojado en tu servidor externo (`.mp3`, `.m4a`, `.ogg`, enlaces directos de Dropbox o enlaces compartidos de Google Drive, que se normalizan automáticamente). No utiliza ni menciona narración por navegador.
-- **Portada ilustrada (`/`), lector por entrega (`/entrega/[num]`) y panel `/admin`:** Con las 14 entregas de *Baudilio*, comentarios y reacciones reales, suscripción semanal y analítica en tiempo real.
+- **Imagen externa por entrega (`image_url`):** En la edición de cada entrega (`/admin → 2. Entregas y Comunidad → Editar`) puedes indicar la URL de una imagen alojada en tu servidor externo (`.jpg`, `.png`, `.webp`, Google Drive o Dropbox). Si el campo queda vacío —o si la imagen externa falla al cargar—, se muestra automáticamente la ilustración por defecto de esa entrega.
+- **Audio externo por entrega (`audio_url`), portada ilustrada, comentarios, reacciones, suscripción y analítica en vivo (`/admin`).**

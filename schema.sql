@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS chapters (
   next_teaser TEXT NOT NULL DEFAULT '',
   reading_minutes INTEGER NOT NULL DEFAULT 6,
   audio_url TEXT NOT NULL DEFAULT '',
+  image_url TEXT NOT NULL DEFAULT '',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

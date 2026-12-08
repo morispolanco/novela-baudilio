@@ -20,6 +20,7 @@ export interface Chapter {
   next_teaser: string;
   reading_minutes: number;
   audio_url?: string;
+  image_url?: string;
 }
 
 export interface SiteSettings {

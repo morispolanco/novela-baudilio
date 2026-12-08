@@ -46,6 +46,7 @@ import {
 } from "recharts";
 import { Chapter, CommentRow, SiteSettings, SubscriberRow, VisitRow } from "@/types";
 import ExternalAudioPlayer from "@/components/ExternalAudioPlayer";
+import { resolveChapterImage } from "@/lib/image-url";
 
 type AdminTab = "analitica" | "entregas" | "whatsapp" | "ajustes";
 type ContentSubTab = "capitulos" | "comentarios" | "suscriptores";
@@ -356,6 +357,7 @@ export default function AdminDashboard() {
       next_teaser: "",
       reading_minutes: 8,
       audio_url: "",
+      image_url: "",
     });
   };
 
@@ -1409,6 +1411,45 @@ export default function AdminDashboard() {
                         />
                       </div>
                     )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">
+                      URL de imagen en servidor externo (si se deja vacía, se carga la ilustración por defecto)
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://tu-servidor.com/imagenes/entrega-1.jpg"
+                      value={editingChapter.image_url || ""}
+                      onChange={(e) =>
+                        setEditingChapter({ ...editingChapter, image_url: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] text-sm font-mono"
+                    />
+                    {(() => {
+                      const preview = resolveChapterImage(
+                        editingChapter.entrega_num,
+                        editingChapter.image_url
+                      );
+                      return (
+                        <div className="mt-3 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] p-3 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={preview.src}
+                            alt="Vista previa de ilustración del capítulo"
+                            className="w-28 h-20 object-cover rounded-lg border border-black/10 shrink-0"
+                          />
+                          <div className="text-xs text-[#6B5F52] min-w-0">
+                            <p className="font-semibold text-[#1F1D1A]">
+                              {preview.isCustom
+                                ? "Usando imagen externa personalizada"
+                                : "Usando ilustración por defecto de la entrega"}
+                            </p>
+                            <p className="font-mono text-[11px] break-all mt-0.5">{preview.src}</p>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="flex justify-end gap-2 pt-2">

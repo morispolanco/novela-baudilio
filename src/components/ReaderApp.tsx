@@ -39,6 +39,7 @@ import {
 import { SERIES_ROADMAP } from "@/data/series-roadmap";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import ExternalAudioPlayer from "@/components/ExternalAudioPlayer";
+import { getDefaultChapterImage, resolveChapterImage } from "@/lib/image-url";
 
 type ThemeMode = "papel" | "sepia" | "noche";
 
@@ -90,6 +91,7 @@ export default function ReaderApp({
   const [indexOpen, setIndexOpen] = useState<boolean>(false);
   const [seriesOpen, setSeriesOpen] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const [imgFallbackActive, setImgFallbackActive] = useState<boolean>(false);
 
   // Participación: comentarios y reacciones reales
   const [comments, setComments] = useState<CommentRow[]>([]);
@@ -127,6 +129,7 @@ export default function ReaderApp({
 
   useEffect(() => {
     setSelectedNum(initialEntrega);
+    setImgFallbackActive(false);
   }, [initialEntrega]);
 
   // Cargar preferencias de lectura
@@ -703,6 +706,33 @@ export default function ReaderApp({
                   {currentChapter.reading_minutes} min de lectura
                 </span>
               </div>
+
+              {(() => {
+                const resolved = resolveChapterImage(
+                  currentChapter.entrega_num,
+                  currentChapter.image_url
+                );
+                const activeSrc = imgFallbackActive
+                  ? getDefaultChapterImage(currentChapter.entrega_num)
+                  : resolved.src;
+                return (
+                  <figure className={`mt-6 rounded-2xl border p-2 ${themeClasses.card}`}>
+                    <div className="overflow-hidden rounded-xl bg-[#F8F1E5]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={activeSrc}
+                        alt={`Ilustración de Entrega ${currentChapter.entrega_num}: ${currentChapter.title}`}
+                        onError={() => {
+                          if (!imgFallbackActive && resolved.isCustom) {
+                            setImgFallbackActive(true);
+                          }
+                        }}
+                        className="w-full h-auto block object-cover aspect-[4/3]"
+                      />
+                    </div>
+                  </figure>
+                );
+              })()}
             </div>
 
             {currentChapter.status === "publicada" ? (
