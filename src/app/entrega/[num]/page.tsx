@@ -3,6 +3,7 @@ import ReaderApp from "@/components/ReaderApp";
 import { getChapterByNum, getChapters, getSettings } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata({
   params,

@@ -42,13 +42,11 @@ export default function ExternalAudioPlayer({
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
-      audioRef.current.load();
+      if (normalizedUrl) {
+        audioRef.current.load();
+      }
     }
   }, [entregaNum, normalizedUrl]);
-
-  if (!normalizedUrl) {
-    return null;
-  }
 
   const formatTime = (sec: number) => {
     if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -58,6 +56,12 @@ export default function ExternalAudioPlayer({
   };
 
   const handleToggle = async () => {
+    if (!normalizedUrl) {
+      setLoadError(
+        "Aún no hay una URL de audio asignada a esta entrega. Agrégala en /admin → 2. Entregas y Comunidad → Editar."
+      );
+      return;
+    }
     const el = audioRef.current;
     if (!el) return;
     setLoadError("");
@@ -89,36 +93,38 @@ export default function ExternalAudioPlayer({
       aria-label={`Audio de la Entrega ${entregaNum}`}
       className={`rounded-2xl border p-4 sm:p-5 mb-7 ${cardClass}`}
     >
-      <audio
-        ref={audioRef}
-        src={normalizedUrl}
-        preload="metadata"
-        onPlay={() => {
-          setPlaying(true);
-          setLoadError("");
-        }}
-        onPause={() => setPlaying(false)}
-        onEnded={() => {
-          setPlaying(false);
-          setProgress(0);
-        }}
-        onError={() => {
-          setPlaying(false);
-          setLoadError(
-            "El servidor externo no permitió cargar o reproducir el archivo de audio (revisa que el enlace sea directo y público)."
-          );
-        }}
-        onLoadedMetadata={(e) => {
-          setDurationStr(formatTime(e.currentTarget.duration));
-        }}
-        onTimeUpdate={(e) => {
-          const el = e.currentTarget;
-          setCurrentTimeStr(formatTime(el.currentTime));
-          if (Number.isFinite(el.duration) && el.duration > 0) {
-            setProgress(Math.min(100, Math.round((el.currentTime / el.duration) * 100)));
-          }
-        }}
-      />
+      {normalizedUrl && (
+        <audio
+          ref={audioRef}
+          src={normalizedUrl}
+          preload="metadata"
+          onPlay={() => {
+            setPlaying(true);
+            setLoadError("");
+          }}
+          onPause={() => setPlaying(false)}
+          onEnded={() => {
+            setPlaying(false);
+            setProgress(0);
+          }}
+          onError={() => {
+            setPlaying(false);
+            setLoadError(
+              "El servidor externo no permitió cargar o reproducir el archivo de audio (revisa que el enlace sea directo y público)."
+            );
+          }}
+          onLoadedMetadata={(e) => {
+            setDurationStr(formatTime(e.currentTarget.duration));
+          }}
+          onTimeUpdate={(e) => {
+            const el = e.currentTarget;
+            setCurrentTimeStr(formatTime(el.currentTime));
+            if (Number.isFinite(el.duration) && el.duration > 0) {
+              setProgress(Math.min(100, Math.round((el.currentTime / el.duration) * 100)));
+            }
+          }}
+        />
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -163,7 +169,11 @@ export default function ExternalAudioPlayer({
         <button
           type="button"
           onClick={handleToggle}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#8C4A27] text-white hover:bg-[#733B1E] transition shrink-0"
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 ${
+            normalizedUrl
+              ? "bg-[#8C4A27] text-white hover:bg-[#733B1E]"
+              : "bg-[#8C4A27]/60 text-white hover:bg-[#8C4A27]/80"
+          }`}
         >
           {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           <span>{playing ? "Pausar" : "Play"}</span>
@@ -174,15 +184,22 @@ export default function ExternalAudioPlayer({
           min={0}
           max={100}
           value={progress}
+          disabled={!normalizedUrl}
           onChange={handleSeek}
           aria-label="Progreso del audio"
-          className="flex-1 accent-[#8C4A27] cursor-pointer"
+          className="flex-1 accent-[#8C4A27] cursor-pointer disabled:opacity-40"
         />
 
         <span className={`text-xs tabular-nums shrink-0 ${mutedClass}`}>
           {currentTimeStr} / {durationStr}
         </span>
       </div>
+
+      {!normalizedUrl && !loadError && (
+        <p className={`mt-2 text-[11px] ${mutedClass}`}>
+          Sin audio asignado aún en esta entrega (puedes agregar la URL en el panel editorial).
+        </p>
+      )}
 
       {loadError && (
         <p className="mt-2.5 text-xs text-red-700 flex items-start gap-1.5">

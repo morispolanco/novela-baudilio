@@ -3,6 +3,7 @@ import LandingPage from "@/components/LandingPage";
 import { getChapters, getSettings } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function HomePage({
   searchParams,
