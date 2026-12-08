@@ -1,3 +1,5 @@
+import type { DefaultImageOverridesMap } from "@/lib/image-url";
+
 export type ChapterStatus = "publicada" | "proximamente";
 export type ReactionType = "me_llego" | "buen_consejo" | "esperando_martes";
 export type CommentStatus = "aprobado" | "oculto";
@@ -37,6 +39,7 @@ export interface SiteSettings {
   store_price: string;
   promo_enabled: boolean;
   promo_text: string;
+  default_image_overrides?: DefaultImageOverridesMap;
   admin_pin?: string;
 }
 

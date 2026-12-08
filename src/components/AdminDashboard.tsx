@@ -46,7 +46,7 @@ import {
 } from "recharts";
 import { Chapter, CommentRow, SiteSettings, SubscriberRow, VisitRow } from "@/types";
 import ExternalAudioPlayer from "@/components/ExternalAudioPlayer";
-import { resolveChapterImage } from "@/lib/image-url";
+import { getDefaultImageEditPrompt, resolveChapterImage } from "@/lib/image-url";
 
 type AdminTab = "analitica" | "entregas" | "whatsapp" | "ajustes";
 type ContentSubTab = "capitulos" | "comentarios" | "suscriptores";
@@ -143,6 +143,8 @@ export default function AdminDashboard() {
   const [editingChapter, setEditingChapter] = useState<Chapter | null>(null);
   const [savingChapter, setSavingChapter] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
+  const [defaultImgDraft, setDefaultImgDraft] = useState<string>("");
+  const [defaultImgPromptDraft, setDefaultImgPromptDraft] = useState<string>("");
   const backupInputRef = useRef<HTMLInputElement | null>(null);
 
   const [waEntrega, setWaEntrega] = useState<number>(1);
@@ -320,6 +322,24 @@ export default function AdminDashboard() {
     if (!editingChapter) return;
     setSavingChapter(true);
     try {
+      if (settings) {
+        const nextOverrides = { ...(settings.default_image_overrides || {}) };
+        const key = String(editingChapter.entrega_num);
+        if (defaultImgDraft.trim() || defaultImgPromptDraft.trim()) {
+          nextOverrides[key] = {
+            src: defaultImgDraft.trim(),
+            editPrompt: defaultImgPromptDraft.trim(),
+          };
+        } else {
+          delete nextOverrides[key];
+        }
+        await fetch("/api/admin/settings", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...settings, default_image_overrides: nextOverrides }),
+        });
+        setSettings({ ...settings, default_image_overrides: nextOverrides });
+      }
       const res = await fetch("/api/admin/chapters", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1413,43 +1433,129 @@ export default function AdminDashboard() {
                     )}
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      URL de imagen en servidor externo (si se deja vacía, se carga la ilustración por defecto)
-                    </label>
-                    <input
-                      type="url"
-                      placeholder="https://tu-servidor.com/imagenes/entrega-1.jpg"
-                      value={editingChapter.image_url || ""}
-                      onChange={(e) =>
-                        setEditingChapter({ ...editingChapter, image_url: e.target.value })
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] text-sm font-mono"
-                    />
+                  <div className="rounded-2xl border border-[#E2D6C5] bg-[#FAF7F2] p-4 sm:p-5 space-y-4">
+                    <div>
+                      <h3 className="font-serif font-bold text-sm text-[#1F1D1A]">
+                        Editar imagen por defecto de la Entrega {editingChapter.entrega_num}
+                      </h3>
+                      <p className="text-xs text-[#6B5F52]">
+                        Sustituye la ilustración por defecto del capítulo o anota las indicaciones para el editor sobre los cambios que deseas hacerle.
+                      </p>
+                    </div>
+
                     {(() => {
-                      const preview = resolveChapterImage(
+                      const effectiveOverrides = {
+                        ...(settings?.default_image_overrides || {}),
+                        [String(editingChapter.entrega_num)]: {
+                          src: defaultImgDraft,
+                          editPrompt: defaultImgPromptDraft,
+                        },
+                      };
+                      const resolved = resolveChapterImage(
                         editingChapter.entrega_num,
-                        editingChapter.image_url
+                        editingChapter.image_url,
+                        effectiveOverrides
                       );
                       return (
-                        <div className="mt-3 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] p-3 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                        <div className="rounded-xl border border-[#E6DDD0] bg-white p-3 flex flex-col sm:flex-row items-start sm:items-center gap-3">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={preview.src}
+                            src={resolved.src}
                             alt="Vista previa de ilustración del capítulo"
                             className="w-28 h-20 object-cover rounded-lg border border-black/10 shrink-0"
                           />
                           <div className="text-xs text-[#6B5F52] min-w-0">
                             <p className="font-semibold text-[#1F1D1A]">
-                              {preview.isCustom
-                                ? "Usando imagen externa personalizada"
-                                : "Usando ilustración por defecto de la entrega"}
+                              {resolved.isCustom
+                                ? "Mostrando imagen externa de esta entrega"
+                                : resolved.isCustomDefault
+                                ? "Mostrando imagen por defecto sustituida"
+                                : "Mostrando ilustración por defecto original"}
                             </p>
-                            <p className="font-mono text-[11px] break-all mt-0.5">{preview.src}</p>
+                            <p className="font-mono text-[11px] break-all mt-0.5">{resolved.src}</p>
                           </div>
                         </div>
                       );
                     })()}
+
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <label className="block text-xs font-semibold">
+                          Sustituir imagen por defecto (URL nueva)
+                        </label>
+                        {defaultImgDraft && (
+                          <button
+                            type="button"
+                            onClick={() => setDefaultImgDraft("")}
+                            className="text-[11px] text-[#8C4A27] hover:underline font-medium"
+                          >
+                            Restaurar imagen original
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="url"
+                        placeholder="https://tu-servidor.com/imagenes/nueva-por-defecto.jpg (vacío = original)"
+                        value={defaultImgDraft}
+                        onChange={(e) => setDefaultImgDraft(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-sm font-mono"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        Indicaciones al editor para modificar la imagen por defecto
+                      </label>
+                      <textarea
+                        rows={2}
+                        placeholder="Ej. Cambiar la iluminación a atardecer cálido, hacer el fondo menos rústico o ajustar detalles de la escena..."
+                        value={defaultImgPromptDraft}
+                        onChange={(e) => setDefaultImgPromptDraft(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-sm"
+                      />
+                      {defaultImgPromptDraft.trim() && (
+                        <div className="mt-1.5 flex items-center justify-between gap-2">
+                          <span className="text-[11px] text-[#6B5F52]">
+                            Instrucción guardada para este capítulo
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              copyText(
+                                `Entrega ${editingChapter.entrega_num} (${editingChapter.title}): ${defaultImgPromptDraft.trim()}`,
+                                "img_prompt"
+                              )
+                            }
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8C4A27] hover:underline"
+                          >
+                            {copiedField === "img_prompt" ? (
+                              <>
+                                <Check className="w-3 h-3" /> Copiada
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" /> Copiar indicación para el editor
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-2 border-t border-[#E6DDD0]">
+                      <label className="block text-xs font-semibold mb-1">
+                        O URL de imagen externa específica solo para esta entrega (opcional)
+                      </label>
+                      <input
+                        type="url"
+                        placeholder="https://tu-servidor.com/imagenes/entrega-puntual.jpg"
+                        value={editingChapter.image_url || ""}
+                        onChange={(e) =>
+                          setEditingChapter({ ...editingChapter, image_url: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-sm font-mono"
+                      />
+                    </div>
                   </div>
 
                   <div className="flex justify-end gap-2 pt-2">
@@ -1532,7 +1638,12 @@ export default function AdminDashboard() {
                               {isPub ? "Ocultar" : "Publicar ahora"}
                             </button>
                             <button
-                              onClick={() => setEditingChapter(ch)}
+                              onClick={() => {
+                              setEditingChapter(ch);
+                              const ov = settings?.default_image_overrides?.[String(ch.entrega_num)];
+                              setDefaultImgDraft(ov?.src || "");
+                              setDefaultImgPromptDraft(ov?.editPrompt || "");
+                            }}
                               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#DFD4C3] hover:bg-[#FAF7F2]"
                             >
                               <Edit3 className="w-3.5 h-3.5" />

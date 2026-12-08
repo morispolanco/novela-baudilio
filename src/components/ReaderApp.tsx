@@ -710,10 +710,11 @@ export default function ReaderApp({
               {(() => {
                 const resolved = resolveChapterImage(
                   currentChapter.entrega_num,
-                  currentChapter.image_url
+                  currentChapter.image_url,
+                  settings.default_image_overrides
                 );
                 const activeSrc = imgFallbackActive
-                  ? getDefaultChapterImage(currentChapter.entrega_num)
+                  ? getDefaultChapterImage(currentChapter.entrega_num, settings.default_image_overrides)
                   : resolved.src;
                 return (
                   <figure className={`mt-6 rounded-2xl border p-2 ${themeClasses.card}`}>

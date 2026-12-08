@@ -102,6 +102,7 @@ CREATE TABLE IF NOT EXISTS settings (
   promo_text TEXT NOT NULL DEFAULT 'Estreno de temporada: una entrega nueva cada martes a las 8:00 a.m.',
   tts_voice_profile TEXT NOT NULL DEFAULT 'serena_latino',
   tts_rate REAL NOT NULL DEFAULT 0.96,
+  default_image_overrides JSONB NOT NULL DEFAULT '{}'::jsonb,
   admin_pin TEXT NOT NULL DEFAULT '1962',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

@@ -13,7 +13,7 @@ import {
   VisitRow,
 } from "@/types";
 import { normalizeExternalAudioUrl } from "@/lib/audio-url";
-import { normalizeExternalImageUrl } from "@/lib/image-url";
+import { DefaultImageOverridesMap, normalizeExternalImageUrl } from "@/lib/image-url";
 
 function getConnectionString(): string {
   return (
@@ -164,6 +164,7 @@ export async function ensureDatabaseReady(): Promise<void> {
 
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS whatsapp_group_url TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS ga4_id TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS default_image_overrides JSONB NOT NULL DEFAULT '{}'::jsonb`;
 
     const defaultPin = (process.env.ADMIN_PIN || DEFAULT_SETTINGS.admin_pin || "1962").trim();
     await sql`
@@ -381,6 +382,10 @@ export async function getSettings(includePin = false): Promise<SiteSettings> {
     store_price: String(r.store_price ?? DEFAULT_SETTINGS.store_price),
     promo_enabled: Boolean(r.promo_enabled ?? false),
     promo_text: String(r.promo_text ?? DEFAULT_SETTINGS.promo_text),
+    default_image_overrides:
+      r.default_image_overrides && typeof r.default_image_overrides === "object"
+        ? (r.default_image_overrides as DefaultImageOverridesMap)
+        : {},
     ...(includePin ? { admin_pin: String(r.admin_pin ?? process.env.ADMIN_PIN ?? "1962") } : {}),
   };
   return result;
@@ -413,6 +418,7 @@ export async function updateSettings(data: Partial<SiteSettings>): Promise<SiteS
       store_price = ${merged.store_price},
       promo_enabled = ${merged.promo_enabled},
       promo_text = ${merged.promo_text},
+      default_image_overrides = ${JSON.stringify(merged.default_image_overrides || {})}::jsonb,
       admin_pin = ${merged.admin_pin},
       updated_at = NOW()
     WHERE id = 1

@@ -1,3 +1,10 @@
+export interface DefaultImageOverride {
+  src?: string;
+  editPrompt?: string;
+}
+
+export type DefaultImageOverridesMap = Record<string, DefaultImageOverride>;
+
 const DEFAULT_CHAPTER_IMAGES: Record<number, string> = {
   1: "/images/hero-corredor.jpg",
   2: "/images/escena-salida.jpg",
@@ -15,8 +22,23 @@ const DEFAULT_CHAPTER_IMAGES: Record<number, string> = {
   14: "/images/escena-libreta.jpg",
 };
 
-export function getDefaultChapterImage(entregaNum: number): string {
+export function getDefaultChapterImage(
+  entregaNum: number,
+  overrides?: DefaultImageOverridesMap | null
+): string {
+  const ov = overrides?.[String(entregaNum)];
+  if (ov?.src && ov.src.trim()) {
+    const norm = normalizeExternalImageUrl(ov.src);
+    if (norm) return norm;
+  }
   return DEFAULT_CHAPTER_IMAGES[entregaNum] || "/images/hero-corredor.jpg";
+}
+
+export function getDefaultImageEditPrompt(
+  entregaNum: number,
+  overrides?: DefaultImageOverridesMap | null
+): string {
+  return String(overrides?.[String(entregaNum)]?.editPrompt || "");
 }
 
 export function normalizeExternalImageUrl(rawUrl?: string | null): string {
@@ -29,7 +51,6 @@ export function normalizeExternalImageUrl(rawUrl?: string | null): string {
       return "";
     }
 
-    // Google Drive sharing link -> direct image view link
     if (parsed.hostname === "drive.google.com") {
       const fileMatch = parsed.pathname.match(/\/file\/d\/([^/]+)/);
       if (fileMatch && fileMatch[1]) {
@@ -41,7 +62,6 @@ export function normalizeExternalImageUrl(rawUrl?: string | null): string {
       }
     }
 
-    // Dropbox link -> raw image link
     if (parsed.hostname.endsWith("dropbox.com")) {
       parsed.searchParams.delete("dl");
       parsed.searchParams.set("raw", "1");
@@ -57,11 +77,17 @@ export function normalizeExternalImageUrl(rawUrl?: string | null): string {
 
 export function resolveChapterImage(
   entregaNum: number,
-  customImageUrl?: string | null
-): { src: string; isCustom: boolean } {
+  customImageUrl?: string | null,
+  defaultOverrides?: DefaultImageOverridesMap | null
+): { src: string; isCustom: boolean; isCustomDefault: boolean; defaultSrc: string } {
+  const defaultSrc = getDefaultChapterImage(entregaNum, defaultOverrides);
+  const isCustomDefault = Boolean(
+    defaultOverrides?.[String(entregaNum)]?.src &&
+      normalizeExternalImageUrl(defaultOverrides[String(entregaNum)].src)
+  );
   const normalized = normalizeExternalImageUrl(customImageUrl);
   if (normalized) {
-    return { src: normalized, isCustom: true };
+    return { src: normalized, isCustom: true, isCustomDefault, defaultSrc };
   }
-  return { src: getDefaultChapterImage(entregaNum), isCustom: false };
+  return { src: defaultSrc, isCustom: false, isCustomDefault, defaultSrc };
 }

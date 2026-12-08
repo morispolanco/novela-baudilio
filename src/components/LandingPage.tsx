@@ -635,7 +635,7 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
                     <div className="mb-3.5 overflow-hidden rounded-xl bg-[#F8F1E5] border border-black/5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={resolveChapterImage(ch.entrega_num, ch.image_url).src}
+                        src={resolveChapterImage(ch.entrega_num, ch.image_url, settings.default_image_overrides).src}
                         alt={`Ilustración de Entrega ${ch.entrega_num}: ${ch.title}`}
                         loading="lazy"
                         className="w-full h-auto block object-cover aspect-[4/3]"

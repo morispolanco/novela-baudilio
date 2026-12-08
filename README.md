@@ -1,4 +1,6 @@
-# La libreta de Baudilio (v10 · Imagen Externa por Entrega con Ilustración por Defecto)
+# La libreta de Baudilio (v11 · Edición de Imagen por Defecto e Indicaciones al Editor)
 
-- **Imagen externa por entrega (`image_url`):** En la edición de cada entrega (`/admin → 2. Entregas y Comunidad → Editar`) puedes indicar la URL de una imagen alojada en tu servidor externo (`.jpg`, `.png`, `.webp`, Google Drive o Dropbox). Si el campo queda vacío —o si la imagen externa falla al cargar—, se muestra automáticamente la ilustración por defecto de esa entrega.
-- **Audio externo por entrega (`audio_url`), portada ilustrada, comentarios, reacciones, suscripción y analítica en vivo (`/admin`).**
+Al editar cualquier entrega en `/admin → 2. Entregas y Comunidad → Editar` ahora puedes:
+- **Sustituir la imagen por defecto** del capítulo por otra URL (o restaurar la original).
+- **Anotar y copiar las indicaciones al editor** sobre los cambios que deseas hacer en la imagen por defecto de esa entrega.
+- **Asignar una URL de imagen externa puntual** para esa entrega (con respaldo automático a la imagen por defecto si queda vacía o falla).
