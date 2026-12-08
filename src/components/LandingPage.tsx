@@ -23,7 +23,8 @@ import {
 import { Chapter, SiteSettings } from "@/types";
 import { SERIES_ROADMAP } from "@/data/series-roadmap";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
-import { resolveChapterImage } from "@/lib/image-url";
+import { normalizeExternalImageUrl, resolveChapterImage } from "@/lib/image-url";
+import { mergeLandingConfig } from "@/types/landing";
 
 type ThemeMode = "papel" | "sepia" | "noche";
 
@@ -230,6 +231,8 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
   );
   const firstPublished = publishedChapters[0] || chapters[0];
   const latestPublished = publishedChapters[publishedChapters.length - 1] || chapters[0];
+  const cfg = useMemo(() => mergeLandingConfig(settings.landing_config), [settings.landing_config]);
+  const heroImgSrc = normalizeExternalImageUrl(cfg.hero_image) || "/images/hero-corredor.jpg";
 
   const handleShareWhatsApp = () => {
     clickedShareRef.current = true;
@@ -324,35 +327,17 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
     },
   }[theme];
 
-  const scenes = [
-    {
-      era: "1975 · Asunción Mita",
-      title: "La salida al amanecer",
-      image: "/images/escena-salida.jpg",
-      alt: "Doña Vicenta despidiendo el bus en la carretera de Asunción Mita al amanecer de 1975",
-      caption:
-        "Un niño de trece años, un morral remendado con hilo doble, una estampa de la Virgen cosida en la pretina y una madre quieta en la parada con la mano en visera.",
-      quote: "«Pórtese bien. Y regrese cuando pueda.»",
-    },
-    {
-      era: "1996 · Ciudad de Guatemala",
-      title: "La esquina de la carreta",
-      image: "/images/escena-carreta.jpg",
-      alt: "La carreta de shucos en una esquina capitalina al anochecer con un taxi estacionado",
-      caption:
-        "Después del trueno de la ferretería y tres años en la oscuridad, volver a empezar desde una carreta de shucos bajo un foco tibio —donde llega la mujer que no compra discursos.",
-      quote: "«El chocolate se da después de la cuenta.»",
-    },
-    {
-      era: "2007–2027 · Papel y promesa",
-      title: "La libreta que no miente",
-      image: "/images/escena-libreta.jpg",
-      alt: "La libreta de cuentas abierta junto a la estampa doblada de la Virgen de la Asunción, una llave de hotel y un lápiz",
-      caption:
-        "El regreso al pedregal de oriente, los hoteles levantados sobre piedras del volcán Suchitán y la cuenta honesta de toda una vida cuando un nieto de doce años pregunta de frente.",
-      quote: "«El papel rinde. La palabra rinde más.»",
-    },
-  ];
+  const scenes = cfg.scenes.map((sc, i) => {
+    const fallbacks = [
+      "/images/escena-salida.jpg",
+      "/images/escena-carreta.jpg",
+      "/images/escena-libreta.jpg",
+    ];
+    return {
+      ...sc,
+      image: normalizeExternalImageUrl(sc.image) || fallbacks[i] || "/images/hero-corredor.jpg",
+    };
+  });
 
   return (
     <div className={`min-h-screen transition-colors duration-200 ${themeClasses.page}`}>
@@ -452,15 +437,15 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
       <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-12">
         <div className="max-w-3xl mx-auto text-center">
           <p className={`text-xs uppercase tracking-[0.22em] font-semibold mb-4 ${themeClasses.accent}`}>
-            Novela por entregas semanales · {settings.author_name}
+            {cfg.eyebrow}
           </p>
 
           <h1 className="font-serif text-3xl sm:text-5xl font-bold leading-[1.15] tracking-tight">
-            «Hay preguntas que llegan a la hora exacta en que a uno ya se le acabaron las ganas de mentir.»
+            {cfg.hero_quote}
           </h1>
 
           <p className={`mt-5 text-base sm:text-lg leading-relaxed ${themeClasses.muted}`}>
-            <strong><em>Baudilio</em></strong> es la primera novela de <em>{settings.site_title}</em>: la historia de un muchacho que salió de Asunción Mita a los trece años con un morral remendado y volvió dueño de medio pueblo —contada sin adornos, capítulo a capítulo, cada martes a las ocho de la mañana.
+            {cfg.hero_summary}
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -500,16 +485,21 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
           <div className="overflow-hidden rounded-xl bg-[#F8F1E5]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/hero-corredor.jpg"
-              alt="El corredor de Asunción Mita al atardecer con hamaca, libreta, café y el volcán Suchitán al fondo"
+              src={heroImgSrc}
+              alt={cfg.hero_image_alt}
+              onError={(e) => {
+                if (e.currentTarget.src !== `${window.location.origin}/images/hero-corredor.jpg`) {
+                  e.currentTarget.src = "/images/hero-corredor.jpg";
+                }
+              }}
               className="w-full h-auto block object-cover aspect-[16/9]"
             />
           </div>
           <figcaption className={`mt-2.5 px-2 flex flex-wrap items-center justify-between gap-2 text-xs ${themeClasses.muted}`}>
             <span className="font-serif italic">
-              El corredor de Asunción Mita al caer la tarde · Volcán Suchitán al fondo.
+              {cfg.hero_caption}
             </span>
-            <span>Lectura gratuita · 14 entregas · Libro 1 de 9</span>
+            <span>{cfg.hero_badge}</span>
           </figcaption>
         </figure>
       </section>
@@ -519,13 +509,13 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-10">
             <p className={`text-xs uppercase tracking-[0.2em] font-semibold mb-2 ${themeClasses.accent}`}>
-              El viaje de Baudilio Barrera
+              {cfg.scenes_eyebrow}
             </p>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold leading-tight">
-              Una vida contada en tres estaciones: el camino, la caída y el regreso
+              {cfg.scenes_title}
             </h2>
             <p className={`mt-3 text-sm sm:text-base leading-relaxed ${themeClasses.muted}`}>
-              Más que una fábula sobre el éxito, <em>Baudilio</em> desmonta el mito del hombre que se hizo solo: aquí la verdadera riqueza se mide en mesas que se estiran, palabras que pesan más que un sello y cuentas que se dan a tiempo.
+              {cfg.scenes_intro}
             </p>
           </div>
 
@@ -569,32 +559,26 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className={`rounded-2xl border p-6 sm:p-10 shadow-sm ${themeClasses.surface}`}>
             <p className={`text-xs uppercase tracking-[0.2em] font-semibold ${themeClasses.accent}`}>
-              Prólogo · Asunción Mita, 2027
+              {cfg.prologue_eyebrow}
             </p>
             <div className="mt-4 font-serif text-lg sm:text-xl leading-relaxed space-y-4">
-              <p>
-                La tarde caía despacio sobre el pueblo, con ese calor de oriente que no se va ni de noche, y yo estaba en el corredor, en la hamaca vieja, fingiendo que descansaba.
-              </p>
-              <p>
-                Diego llegó de la escuela con el morral arrastrando y se sentó en el pretil, frente a mí. Tiene doce años y la costumbre de preguntar de frente:
-              </p>
+              <p>{cfg.prologue_p1}</p>
+              <p>{cfg.prologue_p2}</p>
               <p className="pl-4 border-l-2 border-[#8C4A27] italic">
-                —Abuelo, ¿cómo hiciste todo esto? … ¿Y tu mamá, abuelo? ¿Ella qué te dijo cuando te fuiste?
+                {cfg.prologue_quote}
               </p>
-              <p>
-                Ahí se me acabaron los refranes. Cuando el pueblo se apagó del todo, me vine a sentar aquí, al corredor, e hice lo que no hago nunca: contar en orden, como se cuentan los billetes, uno por uno, mojándose el dedo.
-              </p>
+              <p>{cfg.prologue_p3}</p>
             </div>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/entrega/1"
                 className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition ${themeClasses.accentBg}`}
               >
-                <span>Seguir leyendo la Entrega 1</span>
+                <span>{cfg.prologue_cta_label}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <span className={`text-xs inline-flex items-center gap-1 ${themeClasses.muted}`}>
-                <Clock className="w-3.5 h-3.5" /> Lectura de 4 minutos · Gratis y sin registro
+                <Clock className="w-3.5 h-3.5" /> {cfg.prologue_meta}
               </span>
             </div>
           </div>
@@ -836,7 +820,7 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
                   : "En tiempos de prisa y lecturas rotas, esta es una invitación a recuperar una costumbre antigua: sentarse una vez por semana en el corredor a escuchar una historia bien contada, capítulo a capítulo."}
               </p>
               <p className={`mt-3 text-xs italic ${themeClasses.muted}`}>
-                Esta novela nació de la vida de un hombre real de oriente, pero es una obra de ficción literaria: busca la verdad del personaje, no la fidelidad del expediente.
+                {cfg.author_note}
               </p>
             </div>
 

@@ -46,7 +46,8 @@ import {
 } from "recharts";
 import { Chapter, CommentRow, SiteSettings, SubscriberRow, VisitRow } from "@/types";
 import ExternalAudioPlayer from "@/components/ExternalAudioPlayer";
-import { getDefaultImageEditPrompt, resolveChapterImage } from "@/lib/image-url";
+import { getDefaultImageEditPrompt, normalizeExternalImageUrl, resolveChapterImage } from "@/lib/image-url";
+import { DEFAULT_LANDING_CONFIG, LandingPageConfig, mergeLandingConfig } from "@/types/landing";
 
 type AdminTab = "analitica" | "entregas" | "whatsapp" | "ajustes";
 type ContentSubTab = "capitulos" | "comentarios" | "suscriptores";
@@ -145,6 +146,7 @@ export default function AdminDashboard() {
   const [savingSettings, setSavingSettings] = useState(false);
   const [defaultImgDraft, setDefaultImgDraft] = useState<string>("");
   const [defaultImgPromptDraft, setDefaultImgPromptDraft] = useState<string>("");
+  const [landingDraft, setLandingDraft] = useState<LandingPageConfig>(DEFAULT_LANDING_CONFIG);
   const backupInputRef = useRef<HTMLInputElement | null>(null);
 
   const [waEntrega, setWaEntrega] = useState<number>(1);
@@ -222,6 +224,7 @@ export default function AdminDashboard() {
     if (setRes.ok) {
       const d = await setRes.json();
       setSettings(d.settings || null);
+      if (d.settings) setLandingDraft(mergeLandingConfig(d.settings.landing_config));
     }
     if (commRes.ok) {
       const d = await commRes.json();
@@ -430,6 +433,7 @@ export default function AdminDashboard() {
     try {
       const payload = {
         ...settings,
+        landing_config: mergeLandingConfig(landingDraft),
         ...(newPin.trim().length >= 4 ? { admin_pin: newPin.trim() } : {}),
       };
       const res = await fetch("/api/admin/settings", {
@@ -2086,6 +2090,246 @@ export default function AdminDashboard() {
                 {savingSettings ? "Guardando..." : "Guardar ajustes"}
               </button>
             </form>
+
+            <section className="bg-white rounded-2xl border border-[#E6DDD0] p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EFE7DB]">
+                <div>
+                  <h2 className="font-serif font-bold text-lg">
+                    Editar datos e imagen de la Portada (Landing Page)
+                  </h2>
+                  <p className="text-xs text-[#6B5F52]">
+                    Modifica los textos, la imagen principal y las tres escenas ilustradas de la portada. Si dejas una imagen vacía, usa la ilustración por defecto.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLandingDraft(DEFAULT_LANDING_CONFIG);
+                    showToast("Se restauraron los valores originales de la portada (pulsa Guardar ajustes para aplicar).");
+                  }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F3EDE3] text-[#4C3E32] hover:opacity-80"
+                >
+                  Restaurar portada original
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Antetítulo superior (eyebrow)</label>
+                  <input
+                    type="text"
+                    value={landingDraft.eyebrow}
+                    onChange={(e) => setLandingDraft({ ...landingDraft, eyebrow: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Etiqueta inferior de la imagen principal</label>
+                  <input
+                    type="text"
+                    value={landingDraft.hero_badge}
+                    onChange={(e) => setLandingDraft({ ...landingDraft, hero_badge: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold mb-1">Cita o titular principal de la portada</label>
+                <textarea
+                  rows={2}
+                  value={landingDraft.hero_quote}
+                  onChange={(e) => setLandingDraft({ ...landingDraft, hero_quote: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] font-serif text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold mb-1">Resumen de presentación</label>
+                <textarea
+                  rows={3}
+                  value={landingDraft.hero_summary}
+                  onChange={(e) => setLandingDraft({ ...landingDraft, hero_summary: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] text-sm"
+                />
+              </div>
+
+              <div className="rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] p-4 space-y-3">
+                <p className="text-xs font-bold text-[#8C4A27] uppercase tracking-wider">
+                  Imagen principal de la portada (Hero)
+                </p>
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={normalizeExternalImageUrl(landingDraft.hero_image) || "/images/hero-corredor.jpg"}
+                    alt="Vista previa de imagen principal de portada"
+                    className="w-36 h-20 object-cover rounded-lg border border-black/10 shrink-0"
+                  />
+                  <div className="flex-1 w-full space-y-2">
+                    <input
+                      type="url"
+                      placeholder="/images/hero-corredor.jpg o https://tu-servidor.com/portada.jpg"
+                      value={landingDraft.hero_image}
+                      onChange={(e) => setLandingDraft({ ...landingDraft, hero_image: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-sm font-mono"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Pie de foto de la imagen principal"
+                      value={landingDraft.hero_caption}
+                      onChange={(e) => setLandingDraft({ ...landingDraft, hero_caption: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-xs font-bold text-[#8C4A27] uppercase tracking-wider">
+                  Las 3 escenas ilustradas de la portada
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {landingDraft.scenes.map((sc, idx) => {
+                    const fallbackImgs = [
+                      "/images/escena-salida.jpg",
+                      "/images/escena-carreta.jpg",
+                      "/images/escena-libreta.jpg",
+                    ];
+                    const previewSrc = normalizeExternalImageUrl(sc.image) || fallbackImgs[idx];
+                    return (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] p-3 space-y-2"
+                      >
+                        <div className="flex items-center justify-between text-[11px] font-semibold text-[#8C4A27]">
+                          <span>Escena {idx + 1}</span>
+                          {sc.image && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextScenes = [...landingDraft.scenes] as LandingPageConfig["scenes"];
+                                nextScenes[idx] = { ...nextScenes[idx], image: "" };
+                                setLandingDraft({ ...landingDraft, scenes: nextScenes });
+                              }}
+                              className="underline"
+                            >
+                              Usar defecto
+                            </button>
+                          )}
+                        </div>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={previewSrc}
+                          alt={sc.title || `Escena ${idx + 1}`}
+                          className="w-full aspect-[4/3] object-cover rounded-lg border border-black/10"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Época / lugar"
+                          value={sc.era}
+                          onChange={(e) => {
+                            const nextScenes = [...landingDraft.scenes] as LandingPageConfig["scenes"];
+                            nextScenes[idx] = { ...nextScenes[idx], era: e.target.value };
+                            setLandingDraft({ ...landingDraft, scenes: nextScenes });
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#DFD4C3] bg-white text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Título de la escena"
+                          value={sc.title}
+                          onChange={(e) => {
+                            const nextScenes = [...landingDraft.scenes] as LandingPageConfig["scenes"];
+                            nextScenes[idx] = { ...nextScenes[idx], title: e.target.value };
+                            setLandingDraft({ ...landingDraft, scenes: nextScenes });
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#DFD4C3] bg-white text-xs font-semibold"
+                        />
+                        <input
+                          type="url"
+                          placeholder="URL de imagen de la escena (vacío = defecto)"
+                          value={sc.image}
+                          onChange={(e) => {
+                            const nextScenes = [...landingDraft.scenes] as LandingPageConfig["scenes"];
+                            nextScenes[idx] = { ...nextScenes[idx], image: e.target.value };
+                            setLandingDraft({ ...landingDraft, scenes: nextScenes });
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#DFD4C3] bg-white text-xs font-mono"
+                        />
+                        <textarea
+                          rows={2}
+                          placeholder="Descripción de la escena"
+                          value={sc.caption}
+                          onChange={(e) => {
+                            const nextScenes = [...landingDraft.scenes] as LandingPageConfig["scenes"];
+                            nextScenes[idx] = { ...nextScenes[idx], caption: e.target.value };
+                            setLandingDraft({ ...landingDraft, scenes: nextScenes });
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#DFD4C3] bg-white text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Cita corta de la escena"
+                          value={sc.quote}
+                          onChange={(e) => {
+                            const nextScenes = [...landingDraft.scenes] as LandingPageConfig["scenes"];
+                            nextScenes[idx] = { ...nextScenes[idx], quote: e.target.value };
+                            setLandingDraft({ ...landingDraft, scenes: nextScenes });
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#DFD4C3] bg-white text-xs italic"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] p-4 space-y-2.5">
+                <p className="text-xs font-bold text-[#8C4A27] uppercase tracking-wider">
+                  Fragmento del Prólogo y Nota del autor en la portada
+                </p>
+                <input
+                  type="text"
+                  value={landingDraft.prologue_eyebrow}
+                  onChange={(e) =>
+                    setLandingDraft({ ...landingDraft, prologue_eyebrow: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-xs font-semibold"
+                />
+                <textarea
+                  rows={2}
+                  value={landingDraft.prologue_p1}
+                  onChange={(e) => setLandingDraft({ ...landingDraft, prologue_p1: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-xs"
+                />
+                <textarea
+                  rows={2}
+                  value={landingDraft.prologue_p2}
+                  onChange={(e) => setLandingDraft({ ...landingDraft, prologue_p2: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-xs"
+                />
+                <input
+                  type="text"
+                  value={landingDraft.prologue_quote}
+                  onChange={(e) =>
+                    setLandingDraft({ ...landingDraft, prologue_quote: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-xs italic"
+                />
+                <textarea
+                  rows={2}
+                  value={landingDraft.prologue_p3}
+                  onChange={(e) => setLandingDraft({ ...landingDraft, prologue_p3: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-xs"
+                />
+                <textarea
+                  rows={2}
+                  value={landingDraft.author_note}
+                  onChange={(e) => setLandingDraft({ ...landingDraft, author_note: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-xs"
+                />
+              </div>
+            </section>
 
             <section className="bg-white rounded-2xl border border-[#E6DDD0] p-5 sm:p-6">
               <h2 className="font-serif font-bold text-lg mb-1">

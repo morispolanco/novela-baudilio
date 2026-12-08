@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS settings (
   tts_voice_profile TEXT NOT NULL DEFAULT 'serena_latino',
   tts_rate REAL NOT NULL DEFAULT 0.96,
   default_image_overrides JSONB NOT NULL DEFAULT '{}'::jsonb,
+  landing_config JSONB NOT NULL DEFAULT '{}'::jsonb,
   admin_pin TEXT NOT NULL DEFAULT '1962',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

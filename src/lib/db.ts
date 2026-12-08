@@ -14,6 +14,7 @@ import {
 } from "@/types";
 import { normalizeExternalAudioUrl } from "@/lib/audio-url";
 import { DefaultImageOverridesMap, normalizeExternalImageUrl } from "@/lib/image-url";
+import { LandingPageConfig, mergeLandingConfig } from "@/types/landing";
 
 function getConnectionString(): string {
   return (
@@ -165,6 +166,7 @@ export async function ensureDatabaseReady(): Promise<void> {
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS whatsapp_group_url TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS ga4_id TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS default_image_overrides JSONB NOT NULL DEFAULT '{}'::jsonb`;
+    await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS landing_config JSONB NOT NULL DEFAULT '{}'::jsonb`;
 
     const defaultPin = (process.env.ADMIN_PIN || DEFAULT_SETTINGS.admin_pin || "1962").trim();
     await sql`
@@ -386,6 +388,11 @@ export async function getSettings(includePin = false): Promise<SiteSettings> {
       r.default_image_overrides && typeof r.default_image_overrides === "object"
         ? (r.default_image_overrides as DefaultImageOverridesMap)
         : {},
+    landing_config: mergeLandingConfig(
+      r.landing_config && typeof r.landing_config === "object"
+        ? (r.landing_config as Partial<LandingPageConfig>)
+        : undefined
+    ),
     ...(includePin ? { admin_pin: String(r.admin_pin ?? process.env.ADMIN_PIN ?? "1962") } : {}),
   };
   return result;
@@ -419,6 +426,7 @@ export async function updateSettings(data: Partial<SiteSettings>): Promise<SiteS
       promo_enabled = ${merged.promo_enabled},
       promo_text = ${merged.promo_text},
       default_image_overrides = ${JSON.stringify(merged.default_image_overrides || {})}::jsonb,
+      landing_config = ${JSON.stringify(mergeLandingConfig(merged.landing_config))}::jsonb,
       admin_pin = ${merged.admin_pin},
       updated_at = NOW()
     WHERE id = 1
