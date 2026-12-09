@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+  const [videoModalOpen, setVideoModalOpen] = useState(true);
+  const [videoMinimized, setVideoMinimized] = useState(false);
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -540,33 +542,6 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
                     />
                   </div>
 
-          {heroEmbedUrl && (
-            <div className={`mt-6 rounded-2xl border overflow-hidden shadow-md ${themeClasses.card}`}>
-              <div className="relative w-full aspect-[16/9] bg-black">
-                <iframe
-                  src={heroEmbedUrl}
-                  title="Saludo · La libreta de Baudilio"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                  className="w-full h-full border-0"
-                />
-              </div>
-              <div className={`px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 ${themeClasses.muted}`}>
-                <span>Video de bienvenida en portada · Saludo</span>
-                {heroWatchUrl && (
-                  <a
-                    href={heroWatchUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`underline font-medium ${themeClasses.accent}`}
-                  >
-                    Ver en YouTube
-                  </a>
-                )}
-              </div>
-            </div>
-          )}
                 </div>
                 <div className="p-5 flex-1 flex flex-col">
                   <p className={`text-[11px] uppercase tracking-[0.18em] font-semibold ${themeClasses.accent}`}>
@@ -902,6 +877,65 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
           </div>
         </div>
       </footer>
+
+      {heroEmbedUrl && videoModalOpen && (
+        <aside
+          aria-label="Video de bienvenida"
+          className={`fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border shadow-2xl overflow-hidden transition-all ${themeClasses.card}`}
+        >
+          <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-black/10 bg-[#1F1D1A] text-white">
+            <span className="text-xs font-semibold truncate">
+              Saludo · La libreta de Baudilio
+            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setVideoMinimized((v) => !v)}
+                className="px-2 py-0.5 rounded text-[11px] bg-white/10 hover:bg-white/20 transition"
+                title={videoMinimized ? "Expandir video" : "Minimizar video"}
+              >
+                {videoMinimized ? "Abrir" : "—"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVideoModalOpen(false)}
+                className="px-2 py-0.5 rounded text-[11px] bg-white/10 hover:bg-red-600 transition"
+                title="Cerrar ventana de video"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          {!videoMinimized && (
+            <>
+              <div className="relative w-full aspect-[16/9] bg-black">
+                <iframe
+                  src={heroEmbedUrl}
+                  title="Saludo · La libreta de Baudilio"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                  className="w-full h-full border-0"
+                />
+              </div>
+              <div className={`px-3.5 py-2 text-[11px] flex items-center justify-between gap-2 ${themeClasses.muted}`}>
+                <span>Video de bienvenida</span>
+                {heroWatchUrl && (
+                  <a
+                    href={heroWatchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`underline font-medium ${themeClasses.accent}`}
+                  >
+                    Ver en YouTube
+                  </a>
+                )}
+              </div>
+            </>
+          )}
+        </aside>
+      )}
     </div>
   );
 }

@@ -1,3 +1,3 @@
-# La libreta de Baudilio (v13 · Video de YouTube en Portada)
+# La libreta de Baudilio (v14 · Modal de Video en Esquina Inferior Derecha)
 
-Incorpora en la **Portada ilustrada (`/`)** el reproductor de video de YouTube (`https://youtu.be/cxwL-QXH0r8` por defecto, editable desde `/admin → 4. Negocio, GA4 y Respaldo`) junto con la imagen principal, las tres escenas ilustradas, las 14 entregas, el audio externo y la analítica en tiempo real.
+El video de bienvenida de YouTube (`https://youtu.be/cxwL-QXH0r8` por defecto, editable en `/admin → 4. Negocio, GA4 y Respaldo`) se abre como ventana flotante modal en la **esquina inferior derecha** al cargar la portada, con controles para minimizar o cerrar.
