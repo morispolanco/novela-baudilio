@@ -25,6 +25,7 @@ import { SERIES_ROADMAP } from "@/data/series-roadmap";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { normalizeExternalImageUrl, resolveChapterImage } from "@/lib/image-url";
 import { mergeLandingConfig } from "@/types/landing";
+import { getYouTubeEmbedUrl, getYouTubeWatchUrl } from "@/lib/youtube-url";
 
 type ThemeMode = "papel" | "sepia" | "noche";
 
@@ -233,6 +234,9 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
   const latestPublished = publishedChapters[publishedChapters.length - 1] || chapters[0];
   const cfg = useMemo(() => mergeLandingConfig(settings.landing_config), [settings.landing_config]);
   const heroImgSrc = normalizeExternalImageUrl(cfg.hero_image) || "/images/hero-corredor.jpg";
+  const effectiveVideoUrl = (cfg.hero_video_url ?? "https://youtu.be/cxwL-QXH0r8").trim();
+  const heroEmbedUrl = getYouTubeEmbedUrl(effectiveVideoUrl);
+  const heroWatchUrl = getYouTubeWatchUrl(effectiveVideoUrl);
 
   const handleShareWhatsApp = () => {
     clickedShareRef.current = true;
@@ -535,6 +539,34 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
                       className="w-full h-auto block object-cover aspect-[4/3]"
                     />
                   </div>
+
+          {heroEmbedUrl && (
+            <div className={`mt-6 rounded-2xl border overflow-hidden shadow-md ${themeClasses.card}`}>
+              <div className="relative w-full aspect-[16/9] bg-black">
+                <iframe
+                  src={heroEmbedUrl}
+                  title="Saludo · La libreta de Baudilio"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                  className="w-full h-full border-0"
+                />
+              </div>
+              <div className={`px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 ${themeClasses.muted}`}>
+                <span>Video de bienvenida en portada · Saludo</span>
+                {heroWatchUrl && (
+                  <a
+                    href={heroWatchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`underline font-medium ${themeClasses.accent}`}
+                  >
+                    Ver en YouTube
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
                 </div>
                 <div className="p-5 flex-1 flex flex-col">
                   <p className={`text-[11px] uppercase tracking-[0.18em] font-semibold ${themeClasses.accent}`}>

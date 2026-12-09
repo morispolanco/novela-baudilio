@@ -2180,6 +2180,13 @@ export default function AdminDashboard() {
                       onChange={(e) => setLandingDraft({ ...landingDraft, hero_caption: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-xs"
                     />
+                    <input
+                      type="url"
+                      placeholder="URL de video de YouTube en portada (ej. https://youtu.be/cxwL-QXH0r8)"
+                      value={landingDraft.hero_video_url ?? "https://youtu.be/cxwL-QXH0r8"}
+                      onChange={(e) => setLandingDraft({ ...landingDraft, hero_video_url: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-[#DFD4C3] bg-white text-xs font-mono"
+                    />
                   </div>
                 </div>
               </div>

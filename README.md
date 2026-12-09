@@ -1,5 +1,3 @@
-# La libreta de Baudilio (v12 · Edición Completa de Portada e Imágenes)
+# La libreta de Baudilio (v13 · Video de YouTube en Portada)
 
-Incluye todo lo anterior más la edición completa de los datos e imágenes de la **Portada ilustrada (`/`)** desde `/admin → 4. Negocio, GA4 y Respaldo`:
-- Edita el titular, resumen, antetítulo, fragmento del Prólogo, nota del autor y las 3 escenas ilustradas (época, título, descripción, cita e imagen).
-- Sustituye la imagen principal o la imagen de cualquiera de las 3 escenas por una URL externa (con respaldo automático a la ilustración por defecto si se deja vacía o falla).
+Incorpora en la **Portada ilustrada (`/`)** el reproductor de video de YouTube (`https://youtu.be/cxwL-QXH0r8` por defecto, editable desde `/admin → 4. Negocio, GA4 y Respaldo`) junto con la imagen principal, las tres escenas ilustradas, las 14 entregas, el audio externo y la analítica en tiempo real.
