@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-  const [videoModalOpen, setVideoModalOpen] = useState(true);
-  const [videoMinimized, setVideoMinimized] = useState(false);
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -57,6 +55,8 @@ function createSessionId(): string {
 export default function LandingPage({ chapters, settings }: LandingPageProps) {
   const router = useRouter();
   const [theme, setTheme] = useState<ThemeMode>("papel");
+  const [videoModalOpen, setVideoModalOpen] = useState(true);
+  const [videoMinimized, setVideoMinimized] = useState(false);
 
   // Suscripción semanal
   const [subType, setSubType] = useState<"email" | "whatsapp">("whatsapp");
