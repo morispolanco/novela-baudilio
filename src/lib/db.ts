@@ -13,6 +13,7 @@ import {
   VisitRow,
 } from "@/types";
 import { normalizeExternalAudioUrl } from "@/lib/audio-url";
+import { normalizeExternalComicUrl } from "@/lib/comic-url";
 import { DefaultImageOverridesMap, normalizeExternalImageUrl } from "@/lib/image-url";
 import { LandingPageConfig, mergeLandingConfig } from "@/types/landing";
 
