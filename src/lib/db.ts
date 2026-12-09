@@ -216,6 +216,59 @@ export async function ensureDatabaseReady(): Promise<void> {
         `;
       }
     }
+
+    const oldSinglePerTuesdayDates: Record<number, string> = {
+      1: "Martes 8 de diciembre de 2026",
+      2: "Martes 15 de diciembre de 2026",
+      3: "Martes 22 de diciembre de 2026",
+      4: "Martes 29 de diciembre de 2026",
+      5: "Martes 5 de enero de 2027",
+      6: "Martes 12 de enero de 2027",
+      7: "Martes 19 de enero de 2027",
+      8: "Martes 26 de enero de 2027",
+      9: "Martes 2 de febrero de 2027",
+      10: "Martes 9 de febrero de 2027",
+      11: "Martes 16 de febrero de 2027",
+      12: "Martes 23 de febrero de 2027",
+      13: "Martes 2 de marzo de 2027",
+      14: "Martes 9 de marzo de 2027",
+    };
+
+    const twoPerTuesdayDates: Record<number, string> = {
+      1: "Martes 8 de diciembre de 2026",
+      2: "Martes 8 de diciembre de 2026",
+      3: "Martes 15 de diciembre de 2026",
+      4: "Martes 15 de diciembre de 2026",
+      5: "Martes 22 de diciembre de 2026",
+      6: "Martes 22 de diciembre de 2026",
+      7: "Martes 29 de diciembre de 2026",
+      8: "Martes 29 de diciembre de 2026",
+      9: "Martes 5 de enero de 2027",
+      10: "Martes 5 de enero de 2027",
+      11: "Martes 12 de enero de 2027",
+      12: "Martes 12 de enero de 2027",
+      13: "Martes 19 de enero de 2027",
+      14: "Martes 19 de enero de 2027",
+    };
+
+    for (const [numStr, newDate] of Object.entries(twoPerTuesdayDates)) {
+      const num = Number(numStr);
+      const oldDate = oldSinglePerTuesdayDates[num];
+      await sql`
+        UPDATE chapters
+        SET publish_date = ${newDate}, updated_at = NOW()
+        WHERE entrega_num = ${num}
+          AND (publish_date = ${oldDate} OR TRIM(publish_date) = '')
+      `;
+    }
+
+    await sql`
+      UPDATE settings
+      SET schedule_banner = 'Dos capítulos nuevos cada martes a las 8:00 a.m. · Desde el 8 de diciembre',
+          updated_at = NOW()
+      WHERE id = 1
+        AND schedule_banner = 'Nueva entrega todos los martes a las 8:00 a.m. · Desde el 8 de diciembre'
+    `;
   })().catch((err) => {
     initPromise = null;
     throw err;

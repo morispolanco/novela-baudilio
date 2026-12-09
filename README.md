@@ -1,3 +1,3 @@
-# La libreta de Baudilio (v16 · Dos Capítulos por Martes)
+# La libreta de Baudilio (v17 · Sincronización Automática de Fechas · 2 Capítulos por Martes)
 
-Configura el calendario editorial de *La libreta de Baudilio* para publicar **dos capítulos nuevos cada martes a las 8:00 a.m.** (del martes 8 de diciembre de 2026 al martes 19 de enero de 2027 para las 14 entregas del Libro 1), manteniendo el control manual en `/admin` y agregando un botón para sincronizar las fechas en bases de datos ya creadas.
+Actualiza automáticamente en PostgreSQL las fechas de las 14 entregas que aún conservaban el calendario anterior (1 por martes) al nuevo calendario de **dos capítulos nuevos cada martes a las 8:00 a.m.** (del martes 8 de diciembre de 2026 al martes 19 de enero de 2027), sin necesidad de pasos manuales adicionales tras desplegar.
