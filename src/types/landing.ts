@@ -35,13 +35,13 @@ export const DEFAULT_LANDING_CONFIG: LandingPageConfig = {
   hero_quote:
     "«Hay preguntas que llegan a la hora exacta en que a uno ya se le acabaron las ganas de mentir.»",
   hero_summary:
-    "Baudilio es la primera novela de La libreta de Baudilio: la historia de un muchacho que salió de Asunción Mita a los trece años con un morral remendado y volvió dueño de medio pueblo —contada sin adornos, capítulo a capítulo, cada martes a las ocho de la mañana.",
+    "Baudilio es la primera novela de La libreta de Baudilio: la historia de un muchacho que salió de Asunción Mita a los trece años con un morral remendado y volvió dueño de medio pueblo —contada sin adornos, dos capítulos nuevos cada martes a las ocho de la mañana.",
   hero_image: "/images/hero-corredor.jpg",
   hero_image_alt:
     "El corredor de Asunción Mita al atardecer con hamaca, libreta, café y el volcán Suchitán al fondo",
   hero_caption:
     "El corredor de Asunción Mita al caer la tarde · Volcán Suchitán al fondo.",
-  hero_badge: "Lectura gratuita · 14 entregas · Libro 1 de 9",
+  hero_badge: "Lectura gratuita · 14 capítulos (2 cada martes) · Libro 1 de 9",
   hero_video_url: "https://youtu.be/cxwL-QXH0r8",
   scenes_eyebrow: "El viaje de Baudilio Barrera",
   scenes_title: "Una vida contada en tres estaciones: el camino, la caída y el regreso",

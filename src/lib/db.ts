@@ -147,7 +147,7 @@ export async function ensureDatabaseReady(): Promise<void> {
         id INTEGER PRIMARY KEY DEFAULT 1,
         site_title TEXT NOT NULL DEFAULT 'La libreta de Baudilio',
         author_name TEXT NOT NULL DEFAULT 'Moris Polanco',
-        schedule_banner TEXT NOT NULL DEFAULT 'Nueva entrega todos los martes a las 8:00 a.m. · Desde el 8 de diciembre',
+        schedule_banner TEXT NOT NULL DEFAULT 'Dos capítulos nuevos cada martes a las 8:00 a.m. · Desde el 8 de diciembre',
         whatsapp_number TEXT NOT NULL DEFAULT '',
         whatsapp_group_url TEXT NOT NULL DEFAULT '',
         ga4_id TEXT NOT NULL DEFAULT '',
@@ -157,7 +157,7 @@ export async function ensureDatabaseReady(): Promise<void> {
         store_url TEXT NOT NULL DEFAULT 'https://payhip.com/EditorialArje',
         store_price TEXT NOT NULL DEFAULT 'US$4.99',
         promo_enabled BOOLEAN NOT NULL DEFAULT FALSE,
-        promo_text TEXT NOT NULL DEFAULT 'Estreno de temporada: una entrega nueva cada martes a las 8:00 a.m.',
+        promo_text TEXT NOT NULL DEFAULT 'Estreno de temporada: dos capítulos nuevos cada martes a las 8:00 a.m.',
         admin_pin TEXT NOT NULL DEFAULT '1962',
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
@@ -351,6 +351,45 @@ export async function updateChapterStatus(
   `;
   if (!rows[0]) return null;
   return mapChapterRow(rows[0] as Record<string, unknown>, true);
+}
+
+
+export async function applyTwoPerTuesdaySchedule(): Promise<number> {
+  await ensureDatabaseReady();
+  const sql = getSql();
+  const scheduleMap: Record<number, string> = {
+    1: "Martes 8 de diciembre de 2026",
+    2: "Martes 8 de diciembre de 2026",
+    3: "Martes 15 de diciembre de 2026",
+    4: "Martes 15 de diciembre de 2026",
+    5: "Martes 22 de diciembre de 2026",
+    6: "Martes 22 de diciembre de 2026",
+    7: "Martes 29 de diciembre de 2026",
+    8: "Martes 29 de diciembre de 2026",
+    9: "Martes 5 de enero de 2027",
+    10: "Martes 5 de enero de 2027",
+    11: "Martes 12 de enero de 2027",
+    12: "Martes 12 de enero de 2027",
+    13: "Martes 19 de enero de 2027",
+    14: "Martes 19 de enero de 2027",
+  };
+  let updated = 0;
+  for (const [numStr, dateLabel] of Object.entries(scheduleMap)) {
+    const num = Number(numStr);
+    await sql`
+      UPDATE chapters
+      SET publish_date = ${dateLabel}, updated_at = NOW()
+      WHERE entrega_num = ${num}
+    `;
+    updated++;
+  }
+  await sql`
+    UPDATE settings
+    SET schedule_banner = 'Dos capítulos nuevos cada martes a las 8:00 a.m. · Desde el 8 de diciembre',
+        updated_at = NOW()
+    WHERE id = 1
+  `;
+  return updated;
 }
 
 export async function deleteChapter(entregaNum: number): Promise<void> {

@@ -605,7 +605,7 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
               </h2>
             </div>
             <span className={`text-xs px-3 py-1.5 rounded-full font-medium ${themeClasses.pill}`}>
-              {publishedChapters.length} de {chapters.length} publicadas · Cada martes a las 8:00 a.m.
+              {publishedChapters.length} de {chapters.length} publicadas · 2 capítulos cada martes a las 8:00 a.m.
             </span>
           </div>
 

@@ -504,9 +504,9 @@ export default function AdminDashboard() {
   const waMessage = useMemo(() => {
     if (waEntrega === 0) {
       if (waStyle === "primos") {
-        return `Primos, ¿cómo están?\n\nHoy quiero compartir con ustedes *La libreta de Baudilio*: una novela por entregas que nace de nuestra tierra de oriente, de Asunción Mita, de la gente que sale de su pueblo con casi nada y de esas casas de familia donde la mesa siempre se estira para que quepa uno más.\n\n*Todos los martes a las 8:00 a.m.* saldrá una entrega nueva (la Entrega 1 ya está abierta y se lee en 4 minutos).\n\nEntren a ver la portada ilustrada y comiencen a leer aquí:\n${trackedUrl}\n\n¡Un abrazo grande a todos!`;
+        return `Primos, ¿cómo están?\n\nHoy quiero compartir con ustedes *La libreta de Baudilio*: una novela por entregas que nace de nuestra tierra de oriente, de Asunción Mita, de la gente que sale de su pueblo con casi nada y de esas casas de familia donde la mesa siempre se estira para que quepa uno más.\n\n*Todos los martes a las 8:00 a.m.* saldrán dos capítulos nuevos (la Entrega 1 ya está abierta y se lee en 4 minutos).\n\nEntren a ver la portada ilustrada y comiencen a leer aquí:\n${trackedUrl}\n\n¡Un abrazo grande a todos!`;
       }
-      return `*La libreta de Baudilio · Novela por entregas de Moris Polanco*\n\n«Hay preguntas que llegan a la hora exacta en que a uno ya se le acabaron las ganas de mentir.»\n\nNueva entrega todos los martes a las 8:00 a.m. Descubre la portada ilustrada, la serie de 9 libros y lee gratis la Entrega 1 aquí:\n${trackedUrl}`;
+      return `*La libreta de Baudilio · Novela por entregas de Moris Polanco*\n\n«Hay preguntas que llegan a la hora exacta en que a uno ya se le acabaron las ganas de mentir.»\n\nDos capítulos nuevos cada martes a las 8:00 a.m. Descubre la portada ilustrada, la serie de 9 libros y lee gratis la Entrega 1 aquí:\n${trackedUrl}`;
     }
     if (!selectedWaChapter) return trackedUrl;
     if (waStyle === "primos") {
@@ -1586,16 +1586,38 @@ export default function AdminDashboard() {
                     <div>
                       <h2 className="font-serif font-bold text-lg">Gestor de entregas</h2>
                       <p className="text-xs text-[#6B5F52]">
-                        Las 14 entregas de Baudilio ya están precargadas. Cada martes pulsa «Publicar ahora».
+                        Las 14 entregas de Baudilio están programadas a razón de 2 capítulos por martes. Cada martes pulsa «Publicar ahora» en los dos capítulos correspondientes.
                       </p>
                     </div>
-                    <button
-                      onClick={handleCreateNewChapter}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await fetch("/api/admin/chapters", {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "schedule_two_per_tuesday" }),
+                          });
+                          const d = await res.json();
+                          if (res.ok) {
+                            await loadContentAndSettings();
+                            showToast(d.message || "Calendario actualizado a 2 capítulos cada martes.");
+                          } else {
+                            showToast(d.error || "No se pudo actualizar el calendario.");
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F3EDE3] text-[#4C3E32] border border-[#DFD4C3] hover:bg-[#E7DDD0]"
+                      >
+                        Aplicar fechas (2 por martes)
+                      </button>
+                      <button
+                        onClick={handleCreateNewChapter}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#8C4A27] text-white hover:bg-[#733B1E]"
                     >
                       <Plus className="w-4 h-4" />
                       Nueva entrega (Libro 2+)
                     </button>
+                    </div>
                   </div>
 
                   <div className="divide-y divide-[#F2EAE0]">

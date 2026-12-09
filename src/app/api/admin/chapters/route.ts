@@ -4,6 +4,7 @@ import {
   deleteChapter,
   getChapters,
   hasDatabase,
+  applyTwoPerTuesdaySchedule,
   updateChapterStatus,
   upsertChapter,
 } from "@/lib/db";
@@ -54,6 +55,14 @@ export async function PATCH(req: NextRequest) {
   }
   try {
     const body = await req.json();
+    if (body?.action === "schedule_two_per_tuesday") {
+      const updated = await applyTwoPerTuesdaySchedule();
+      return NextResponse.json({
+        ok: true,
+        updated,
+        message: "Calendario actualizado a 2 capítulos cada martes en las 14 entregas.",
+      });
+    }
     const entregaNum = Number(body.entrega_num);
     const status: ChapterStatus =
       body.status === "publicada" ? "publicada" : "proximamente";

@@ -3,7 +3,7 @@ import { SeriesBook, SiteSettings } from "@/types";
 export const DEFAULT_SETTINGS: SiteSettings = {
   site_title: "La libreta de Baudilio",
   author_name: "Moris Polanco",
-  schedule_banner: "Nueva entrega todos los martes a las 8:00 a.m. · Desde el 8 de diciembre",
+  schedule_banner: "Dos capítulos nuevos cada martes a las 8:00 a.m. · Desde el 8 de diciembre",
   whatsapp_number: "",
   whatsapp_group_url: "",
   ga4_id: "",
@@ -14,7 +14,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   store_url: "https://payhip.com/EditorialArje",
   store_price: "US$4.99",
   promo_enabled: false,
-  promo_text: "Estreno de temporada: una entrega nueva cada martes a las 8:00 a.m.",
+  promo_text: "Estreno de temporada: dos capítulos nuevos cada martes a las 8:00 a.m.",
   admin_pin: "1962",
 };
 
