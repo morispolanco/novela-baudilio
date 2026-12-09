@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Bell,
   BookOpen,
+  Download,
   Calendar,
   Check,
   ChevronLeft,
@@ -39,7 +40,6 @@ import {
 import { SERIES_ROADMAP } from "@/data/series-roadmap";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import ExternalAudioPlayer from "@/components/ExternalAudioPlayer";
-import SponsoredAdBox from "@/components/SponsoredAdBox";
 import { getDefaultChapterImage, resolveChapterImage } from "@/lib/image-url";
 
 type ThemeMode = "papel" | "sepia" | "noche";
@@ -811,6 +811,37 @@ export default function ReaderApp({
                   })}
                 </article>
 
+                {/* Enlace de descarga del cómic del capítulo (cargado en servidor externo desde /admin) */}
+                {currentChapter.comic_url && (
+                  <section
+                    aria-label="Descargar cómic del capítulo"
+                    className={`mt-8 rounded-2xl border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm ${themeClasses.card}`}
+                  >
+                    <div className="space-y-1">
+                      <p className={`text-[11px] uppercase tracking-[0.18em] font-semibold ${themeClasses.accent}`}>
+                        Edición ilustrada · Entrega {currentChapter.entrega_num}
+                      </p>
+                      <h3 className="font-serif text-lg sm:text-xl font-bold">
+                        {currentChapter.comic_label?.trim() ||
+                          `Descargar el cómic de la Entrega ${currentChapter.entrega_num}`}
+                      </h3>
+                      <p className={`text-xs sm:text-sm leading-relaxed ${themeClasses.muted}`}>
+                        Descarga la versión en cómic ilustrada de este capítulo desde nuestro servidor externo.
+                      </p>
+                    </div>
+                    <a
+                      href={currentChapter.comic_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                      className={`shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition shadow-xs ${themeClasses.accentBg}`}
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>Descargar cómic</span>
+                    </a>
+                  </section>
+                )}
+
                 <div className="my-10 flex justify-center">
                   <span className={`text-sm tracking-[0.5em] ${themeClasses.muted}`}>· · ·</span>
                 </div>
@@ -1140,18 +1171,6 @@ export default function ReaderApp({
                 <div />
               )}
             </nav>
-
-            {/* Espacio patrocinado estilo Google Ads */}
-            <div className="mb-8">
-              <SponsoredAdBox
-                adConfig={settings.sponsored_ad}
-                whatsappNumber={settings.whatsapp_number}
-                authorName={settings.author_name}
-                theme={theme}
-                placement="lector"
-                onAdClick={handleBuyClick}
-              />
-            </div>
 
             {/* Tarjeta de Editorial Arjé / Edición completa */}
             {settings.store_enabled && settings.store_url && (

@@ -1,5 +1,4 @@
 import { SeriesBook, SiteSettings } from "@/types";
-import { DEFAULT_SPONSORED_AD } from "@/types/ad";
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   site_title: "La libreta de Baudilio",
@@ -16,7 +15,6 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   store_price: "US$4.99",
   promo_enabled: false,
   promo_text: "Estreno de temporada: dos capítulos nuevos cada martes a las 8:00 a.m.",
-  sponsored_ad: { ...DEFAULT_SPONSORED_AD },
   admin_pin: "1962",
 };
 

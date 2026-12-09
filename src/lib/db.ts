@@ -15,7 +15,6 @@ import {
 import { normalizeExternalAudioUrl } from "@/lib/audio-url";
 import { DefaultImageOverridesMap, normalizeExternalImageUrl } from "@/lib/image-url";
 import { LandingPageConfig, mergeLandingConfig } from "@/types/landing";
-import { SponsoredAdConfig, mergeSponsoredAd } from "@/types/ad";
 
 function getConnectionString(): string {
   return (
@@ -67,12 +66,16 @@ export async function ensureDatabaseReady(): Promise<void> {
         reading_minutes INTEGER NOT NULL DEFAULT 6,
         audio_url TEXT NOT NULL DEFAULT '',
         image_url TEXT NOT NULL DEFAULT '',
+        comic_url TEXT NOT NULL DEFAULT '',
+        comic_label TEXT NOT NULL DEFAULT '',
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
 
     await sql`ALTER TABLE chapters ADD COLUMN IF NOT EXISTS audio_url TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE chapters ADD COLUMN IF NOT EXISTS image_url TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE chapters ADD COLUMN IF NOT EXISTS comic_url TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE chapters ADD COLUMN IF NOT EXISTS comic_label TEXT NOT NULL DEFAULT ''`;
 
     await sql`
       CREATE TABLE IF NOT EXISTS visits (
@@ -168,7 +171,6 @@ export async function ensureDatabaseReady(): Promise<void> {
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS ga4_id TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS default_image_overrides JSONB NOT NULL DEFAULT '{}'::jsonb`;
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS landing_config JSONB NOT NULL DEFAULT '{}'::jsonb`;
-    await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS sponsored_ad JSONB NOT NULL DEFAULT '{}'::jsonb`;
 
     const defaultPin = (process.env.ADMIN_PIN || DEFAULT_SETTINGS.admin_pin || "1962").trim();
     await sql`
@@ -302,6 +304,8 @@ function mapChapterRow(row: Record<string, unknown>, includeDraftBody: boolean):
     reading_minutes: Number(row.reading_minutes ?? 6),
     audio_url: includeDraftBody || status === "publicada" ? normalizeExternalAudioUrl(rawAudio) : "",
     image_url: normalizeExternalImageUrl(String(row.image_url ?? "")),
+    comic_url: includeDraftBody || status === "publicada" ? normalizeExternalComicUrl(String(row.comic_url ?? "")) : "",
+    comic_label: String(row.comic_label ?? ""),
   };
 }
 
@@ -315,6 +319,8 @@ export async function getChapters(includeDraftBody = false): Promise<Chapter[]> 
           ? normalizeExternalAudioUrl(ch.audio_url)
           : "",
       image_url: normalizeExternalImageUrl(ch.image_url),
+      comic_url: normalizeExternalComicUrl(ch.comic_url),
+      comic_label: ch.comic_label || "",
     }));
   }
   await ensureDatabaseReady();
@@ -338,6 +344,8 @@ export async function getChapterByNum(
           ? normalizeExternalAudioUrl(found.audio_url)
           : "",
       image_url: normalizeExternalImageUrl(found.image_url),
+      comic_url: normalizeExternalComicUrl(found.comic_url),
+      comic_label: found.comic_label || "",
     };
   }
   await ensureDatabaseReady();
@@ -355,12 +363,14 @@ export async function upsertChapter(ch: Chapter): Promise<Chapter> {
   const status: ChapterStatus = ch.status === "publicada" ? "publicada" : "proximamente";
   const cleanAudioUrl = normalizeExternalAudioUrl(ch.audio_url);
   const cleanImageUrl = normalizeExternalImageUrl(ch.image_url);
+  const cleanComicUrl = normalizeExternalComicUrl(ch.comic_url);
+  const cleanComicLabel = (ch.comic_label || "").trim();
 
   const rows = await sql`
     INSERT INTO chapters (
       entrega_num, book_num, book_title, title, chapter_label, subtitle,
       publish_date, status, epigraph, intro_note, body, quote, question,
-      next_teaser, reading_minutes, audio_url, image_url, updated_at
+      next_teaser, reading_minutes, audio_url, image_url, comic_url, comic_label, updated_at
     )
     VALUES (
       ${ch.entrega_num}, ${ch.book_num || 1}, ${ch.book_title || "Baudilio"},
@@ -386,6 +396,8 @@ export async function upsertChapter(ch: Chapter): Promise<Chapter> {
       reading_minutes = EXCLUDED.reading_minutes,
       audio_url = EXCLUDED.audio_url,
       image_url = EXCLUDED.image_url,
+      comic_url = EXCLUDED.comic_url,
+      comic_label = EXCLUDED.comic_label,
       updated_at = NOW()
     RETURNING *
   `;
@@ -521,7 +533,6 @@ export async function updateSettings(data: Partial<SiteSettings>): Promise<SiteS
       promo_text = ${merged.promo_text},
       default_image_overrides = ${JSON.stringify(merged.default_image_overrides || {})}::jsonb,
       landing_config = ${JSON.stringify(mergeLandingConfig(merged.landing_config))}::jsonb,
-      sponsored_ad = ${JSON.stringify(mergeSponsoredAd(merged.sponsored_ad))}::jsonb,
       admin_pin = ${merged.admin_pin},
       updated_at = NOW()
     WHERE id = 1
