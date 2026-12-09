@@ -25,6 +25,7 @@ import { SERIES_ROADMAP } from "@/data/series-roadmap";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { normalizeExternalImageUrl, resolveChapterImage } from "@/lib/image-url";
 import { mergeLandingConfig } from "@/types/landing";
+import SponsoredAdBox from "@/components/SponsoredAdBox";
 import { getYouTubeEmbedUrl, getYouTubeWatchUrl } from "@/lib/youtube-url";
 
 type ThemeMode = "papel" | "sepia" | "noche";
@@ -856,6 +857,18 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Espacio patrocinado estilo Google Ads */}
+      <section className="max-w-5xl mx-auto px-4 pb-12">
+        <SponsoredAdBox
+          adConfig={settings.sponsored_ad}
+          whatsappNumber={settings.whatsapp_number}
+          authorName={settings.author_name}
+          theme={theme}
+          placement="portada"
+          onAdClick={handleBuyClick}
+        />
       </section>
 
       {/* Pie de página editorial */}

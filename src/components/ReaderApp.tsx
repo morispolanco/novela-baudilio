@@ -39,6 +39,7 @@ import {
 import { SERIES_ROADMAP } from "@/data/series-roadmap";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import ExternalAudioPlayer from "@/components/ExternalAudioPlayer";
+import SponsoredAdBox from "@/components/SponsoredAdBox";
 import { getDefaultChapterImage, resolveChapterImage } from "@/lib/image-url";
 
 type ThemeMode = "papel" | "sepia" | "noche";
@@ -1139,6 +1140,18 @@ export default function ReaderApp({
                 <div />
               )}
             </nav>
+
+            {/* Espacio patrocinado estilo Google Ads */}
+            <div className="mb-8">
+              <SponsoredAdBox
+                adConfig={settings.sponsored_ad}
+                whatsappNumber={settings.whatsapp_number}
+                authorName={settings.author_name}
+                theme={theme}
+                placement="lector"
+                onAdClick={handleBuyClick}
+              />
+            </div>
 
             {/* Tarjeta de Editorial Arjé / Edición completa */}
             {settings.store_enabled && settings.store_url && (

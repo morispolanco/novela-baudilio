@@ -1,5 +1,6 @@
 import type { DefaultImageOverridesMap } from "@/lib/image-url";
 import type { LandingPageConfig } from "@/types/landing";
+import type { SponsoredAdConfig } from "@/types/ad";
 
 export type ChapterStatus = "publicada" | "proximamente";
 export type ReactionType = "me_llego" | "buen_consejo" | "esperando_martes";
@@ -42,6 +43,7 @@ export interface SiteSettings {
   promo_text: string;
   default_image_overrides?: DefaultImageOverridesMap;
   landing_config?: LandingPageConfig;
+  sponsored_ad?: SponsoredAdConfig;
   admin_pin?: string;
 }
 

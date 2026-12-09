@@ -2029,6 +2029,130 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
+              <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#202124] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={mergeSponsoredAd(settings.sponsored_ad).enabled}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          sponsored_ad: {
+                            ...mergeSponsoredAd(settings.sponsored_ad),
+                            enabled: e.target.checked,
+                          },
+                        })
+                      }
+                    />
+                    Mostrar recuadro de anuncio estilo Google Ads (portada y pie de cada entrega)
+                  </label>
+                  <span className="text-[11px] px-2 py-0.5 rounded bg-white border border-[#DADCE0] text-[#5F6368] font-medium">
+                    Texto + Gráfica opcional
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    placeholder="Etiqueta superior (ej. Anuncio · Editorial Arjé)"
+                    value={mergeSponsoredAd(settings.sponsored_ad).badge}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        sponsored_ad: {
+                          ...mergeSponsoredAd(settings.sponsored_ad),
+                          badge: e.target.value,
+                        },
+                      })
+                    }
+                    className="px-3 py-2 rounded-xl border border-[#DADCE0] text-sm bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Titular principal del anuncio"
+                    value={mergeSponsoredAd(settings.sponsored_ad).headline}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        sponsored_ad: {
+                          ...mergeSponsoredAd(settings.sponsored_ad),
+                          headline: e.target.value,
+                        },
+                      })
+                    }
+                    className="px-3 py-2 rounded-xl border border-[#DADCE0] text-sm bg-white font-semibold"
+                  />
+                </div>
+
+                <textarea
+                  rows={4}
+                  placeholder="Cuerpo del anuncio (separa párrafos con Enter)"
+                  value={mergeSponsoredAd(settings.sponsored_ad).body}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      sponsored_ad: {
+                        ...mergeSponsoredAd(settings.sponsored_ad),
+                        body: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-[#DADCE0] text-sm bg-white leading-relaxed"
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    type="url"
+                    placeholder="URL de gráfica / imagen opcional (https://...)"
+                    value={mergeSponsoredAd(settings.sponsored_ad).image_url}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        sponsored_ad: {
+                          ...mergeSponsoredAd(settings.sponsored_ad),
+                          image_url: e.target.value,
+                        },
+                      })
+                    }
+                    className="px-3 py-2 rounded-xl border border-[#DADCE0] text-xs bg-white font-mono"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Texto del botón (ej. Escríbame y lo vemos)"
+                    value={mergeSponsoredAd(settings.sponsored_ad).cta_label}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        sponsored_ad: {
+                          ...mergeSponsoredAd(settings.sponsored_ad),
+                          cta_label: e.target.value,
+                        },
+                      })
+                    }
+                    className="px-3 py-2 rounded-xl border border-[#DADCE0] text-sm bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Enlace destino (vacío = abre tu WhatsApp directo)"
+                    value={mergeSponsoredAd(settings.sponsored_ad).cta_url}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        sponsored_ad: {
+                          ...mergeSponsoredAd(settings.sponsored_ad),
+                          cta_url: e.target.value,
+                        },
+                      })
+                    }
+                    className="px-3 py-2 rounded-xl border border-[#DADCE0] text-xs bg-white font-mono"
+                  />
+                </div>
+                <p className="text-[11px] text-[#5F6368]">
+                  Si dejas el enlace destino vacío, el botón abrirá automáticamente un chat directo a tu número de WhatsApp configurado arriba con un mensaje listo para conversar.
+                </p>
+              </div>
+
               <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] space-y-3">
                 <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
                   <input

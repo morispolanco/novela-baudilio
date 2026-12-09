@@ -15,6 +15,7 @@ import {
 import { normalizeExternalAudioUrl } from "@/lib/audio-url";
 import { DefaultImageOverridesMap, normalizeExternalImageUrl } from "@/lib/image-url";
 import { LandingPageConfig, mergeLandingConfig } from "@/types/landing";
+import { SponsoredAdConfig, mergeSponsoredAd } from "@/types/ad";
 
 function getConnectionString(): string {
   return (
@@ -167,6 +168,7 @@ export async function ensureDatabaseReady(): Promise<void> {
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS ga4_id TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS default_image_overrides JSONB NOT NULL DEFAULT '{}'::jsonb`;
     await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS landing_config JSONB NOT NULL DEFAULT '{}'::jsonb`;
+    await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS sponsored_ad JSONB NOT NULL DEFAULT '{}'::jsonb`;
 
     const defaultPin = (process.env.ADMIN_PIN || DEFAULT_SETTINGS.admin_pin || "1962").trim();
     await sql`
@@ -519,6 +521,7 @@ export async function updateSettings(data: Partial<SiteSettings>): Promise<SiteS
       promo_text = ${merged.promo_text},
       default_image_overrides = ${JSON.stringify(merged.default_image_overrides || {})}::jsonb,
       landing_config = ${JSON.stringify(mergeLandingConfig(merged.landing_config))}::jsonb,
+      sponsored_ad = ${JSON.stringify(mergeSponsoredAd(merged.sponsored_ad))}::jsonb,
       admin_pin = ${merged.admin_pin},
       updated_at = NOW()
     WHERE id = 1
