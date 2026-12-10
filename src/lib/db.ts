@@ -274,6 +274,71 @@ export async function ensureDatabaseReady(): Promise<void> {
       WHERE id = 1
         AND schedule_banner = 'Nueva entrega todos los martes a las 8:00 a.m. · Desde el 8 de diciembre'
     `;
+
+    const oldToNewTeaserPairs: Array<[string, string]> = [
+      [
+        "Entrega 2 · El niño que vendía jocotes en la parada (Martes 15 de diciembre):",
+        "Entrega 2 · El niño que vendía jocotes en la parada (Martes 8 de diciembre):",
+      ],
+      [
+        "Entrega 3 · La mesa que se estiraba (Martes 22 de diciembre):",
+        "Entrega 3 · La mesa que se estiraba (Martes 15 de diciembre):",
+      ],
+      [
+        "Entrega 4 · El que confiesa primero paga al precio de ayer (Martes 29 de diciembre):",
+        "Entrega 4 · El que confiesa primero paga al precio de ayer (Martes 15 de diciembre):",
+      ],
+      [
+        "Entrega 5 · El poder diminuto de una ventanilla (Martes 5 de enero):",
+        "Entrega 5 · El poder diminuto de una ventanilla (Martes 22 de diciembre):",
+      ],
+      [
+        "Entrega 6 · El favor que no se puede contar en la mesa (Martes 12 de enero):",
+        "Entrega 6 · El favor que no se puede contar en la mesa (Martes 22 de diciembre):",
+      ],
+      [
+        "Entrega 7 · Treinta y ocho mil trescientos (Martes 19 de enero):",
+        "Entrega 7 · Treinta y ocho mil trescientos (Martes 29 de diciembre):",
+      ],
+      [
+        "Entrega 8 · Cuando se va la luz (Martes 26 de enero):",
+        "Entrega 8 · Cuando se va la luz (Martes 29 de diciembre):",
+      ],
+      [
+        "Entrega 9 · El hambre entra por el oído (Martes 2 de febrero):",
+        "Entrega 9 · El hambre entra por el oído (Martes 5 de enero):",
+      ],
+      [
+        "Entrega 10 · El asado más caro de mi vida (Martes 9 de febrero):",
+        "Entrega 10 · El asado más caro de mi vida (Martes 5 de enero):",
+      ],
+      [
+        "Entrega 11 · Uno pertenece a donde están sus muertos (Martes 16 de febrero):",
+        "Entrega 11 · Uno pertenece a donde están sus muertos (Martes 12 de enero):",
+      ],
+      [
+        "Entrega 12 · El respeto se compra en cuotas (Martes 23 de febrero):",
+        "Entrega 12 · El respeto se compra en cuotas (Martes 12 de enero):",
+      ],
+      [
+        "Entrega 13 · La libreta vacía (Martes 2 de marzo):",
+        "Entrega 13 · La libreta vacía (Martes 19 de enero):",
+      ],
+      [
+        "Entrega 14 · Final del Libro 1: Epílogo — Papel y promesa (Martes 9 de marzo),",
+        "Entrega 14 · Final del Libro 1: Epílogo — Papel y promesa (Martes 19 de enero),",
+      ],
+    ];
+
+    for (const [oldPrefix, newPrefix] of oldToNewTeaserPairs) {
+      await sql`
+        UPDATE chapters
+        SET next_teaser = REPLACE(next_teaser, ${oldPrefix}, ${newPrefix}),
+            updated_at = NOW()
+        WHERE next_teaser LIKE ${oldPrefix + "%"}
+      `;
+    }
+
   })().catch((err) => {
     initPromise = null;
     throw err;
@@ -451,6 +516,71 @@ export async function applyTwoPerTuesdaySchedule(): Promise<number> {
     `;
     updated++;
   }
+
+    const oldToNewTeaserPairs: Array<[string, string]> = [
+      [
+        "Entrega 2 · El niño que vendía jocotes en la parada (Martes 15 de diciembre):",
+        "Entrega 2 · El niño que vendía jocotes en la parada (Martes 8 de diciembre):",
+      ],
+      [
+        "Entrega 3 · La mesa que se estiraba (Martes 22 de diciembre):",
+        "Entrega 3 · La mesa que se estiraba (Martes 15 de diciembre):",
+      ],
+      [
+        "Entrega 4 · El que confiesa primero paga al precio de ayer (Martes 29 de diciembre):",
+        "Entrega 4 · El que confiesa primero paga al precio de ayer (Martes 15 de diciembre):",
+      ],
+      [
+        "Entrega 5 · El poder diminuto de una ventanilla (Martes 5 de enero):",
+        "Entrega 5 · El poder diminuto de una ventanilla (Martes 22 de diciembre):",
+      ],
+      [
+        "Entrega 6 · El favor que no se puede contar en la mesa (Martes 12 de enero):",
+        "Entrega 6 · El favor que no se puede contar en la mesa (Martes 22 de diciembre):",
+      ],
+      [
+        "Entrega 7 · Treinta y ocho mil trescientos (Martes 19 de enero):",
+        "Entrega 7 · Treinta y ocho mil trescientos (Martes 29 de diciembre):",
+      ],
+      [
+        "Entrega 8 · Cuando se va la luz (Martes 26 de enero):",
+        "Entrega 8 · Cuando se va la luz (Martes 29 de diciembre):",
+      ],
+      [
+        "Entrega 9 · El hambre entra por el oído (Martes 2 de febrero):",
+        "Entrega 9 · El hambre entra por el oído (Martes 5 de enero):",
+      ],
+      [
+        "Entrega 10 · El asado más caro de mi vida (Martes 9 de febrero):",
+        "Entrega 10 · El asado más caro de mi vida (Martes 5 de enero):",
+      ],
+      [
+        "Entrega 11 · Uno pertenece a donde están sus muertos (Martes 16 de febrero):",
+        "Entrega 11 · Uno pertenece a donde están sus muertos (Martes 12 de enero):",
+      ],
+      [
+        "Entrega 12 · El respeto se compra en cuotas (Martes 23 de febrero):",
+        "Entrega 12 · El respeto se compra en cuotas (Martes 12 de enero):",
+      ],
+      [
+        "Entrega 13 · La libreta vacía (Martes 2 de marzo):",
+        "Entrega 13 · La libreta vacía (Martes 19 de enero):",
+      ],
+      [
+        "Entrega 14 · Final del Libro 1: Epílogo — Papel y promesa (Martes 9 de marzo),",
+        "Entrega 14 · Final del Libro 1: Epílogo — Papel y promesa (Martes 19 de enero),",
+      ],
+    ];
+
+    for (const [oldPrefix, newPrefix] of oldToNewTeaserPairs) {
+      await sql`
+        UPDATE chapters
+        SET next_teaser = REPLACE(next_teaser, ${oldPrefix}, ${newPrefix}),
+            updated_at = NOW()
+        WHERE next_teaser LIKE ${oldPrefix + "%"}
+      `;
+    }
+
   await sql`
     UPDATE settings
     SET schedule_banner = 'Dos capítulos nuevos cada martes a las 8:00 a.m. · Desde el 8 de diciembre',

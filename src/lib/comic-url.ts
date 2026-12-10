@@ -1,9 +1,13 @@
 export function normalizeExternalComicUrl(raw?: string | null): string {
-  const trimmed = (raw || "").trim();
+  let trimmed = (raw || "").trim();
   if (!trimmed) return "";
 
   if (!/^https?:\/\//i.test(trimmed) && !trimmed.startsWith("/")) {
-    return "";
+    if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed)) {
+      trimmed = `https://${trimmed}`;
+    } else {
+      return "";
+    }
   }
 
   // Google Drive share link -> direct download link
