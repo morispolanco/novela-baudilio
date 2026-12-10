@@ -40,7 +40,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ chapter: saved });
   } catch (error) {
     console.error("Error POST /api/admin/chapters:", error);
-    return NextResponse.json({ error: "No se pudo guardar la entrega." }, { status: 500 });
+    const detail = error instanceof Error ? error.message : "";
+    return NextResponse.json(
+      { error: detail ? `No se pudo guardar la entrega: ${detail}` : "No se pudo guardar la entrega." },
+      { status: 500 }
+    );
   }
 }
 

@@ -348,7 +348,7 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(editingChapter),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         showToast(data.error || "Error al guardar la entrega.");
         return;
@@ -356,6 +356,8 @@ export default function AdminDashboard() {
       await loadContentAndSettings();
       setEditingChapter(null);
       showToast(`Entrega ${editingChapter.entrega_num} guardada correctamente.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Error de red al guardar la entrega.");
     } finally {
       setSavingChapter(false);
     }
@@ -1450,7 +1452,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <input
-                        type="url"
+                        type="text"
                         placeholder="https://tu-servidor.com/comics/entrega-1.pdf"
                         value={editingChapter.comic_url || ""}
                         onChange={(e) =>

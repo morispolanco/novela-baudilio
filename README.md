@@ -1,4 +1,3 @@
-# La libreta de Baudilio (v21 · Corrección de Fechas de Adelanto + Enlace de Cómic PDF)
+# La libreta de Baudilio (v22 · Corrección de Guardado de Entregas en PostgreSQL)
 
-1. Actualiza automáticamente en PostgreSQL y en los datos iniciales todas las fechas de adelanto («EN LA PRÓXIMA ENTREGA») al calendario de **dos capítulos por martes** (por ejemplo, la Entrega 3 indica **Martes 15 de diciembre** en lugar de 22 de diciembre).
-2. Acepta URLs externas del cómic en PDF con o sin `https://` y mantiene el botón **Descargar cómic** al final de cada capítulo publicado.
+Corrige el desajuste de columnas en la consulta SQL `INSERT INTO chapters` de `src/lib/db.ts` (`upsertChapter`), que impedía guardar cambios en las entregas tras añadir los campos `comic_url` y `comic_label`, y flexibiliza la validación del campo de URL externa en `/admin`.

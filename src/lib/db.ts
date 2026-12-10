@@ -443,7 +443,7 @@ export async function upsertChapter(ch: Chapter): Promise<Chapter> {
       ${ch.title}, ${ch.chapter_label || ""}, ${ch.subtitle || ""},
       ${ch.publish_date || ""}, ${status}, ${ch.epigraph || ""},
       ${ch.intro_note || ""}, ${ch.body || ""}, ${ch.quote || ""},
-      ${ch.question || ""}, ${ch.next_teaser || ""}, ${readingMinutes}, ${cleanAudioUrl}, ${cleanImageUrl}, NOW()
+      ${ch.question || ""}, ${ch.next_teaser || ""}, ${readingMinutes}, ${cleanAudioUrl}, ${cleanImageUrl}, ${cleanComicUrl}, ${cleanComicLabel}, NOW()
     )
     ON CONFLICT (entrega_num) DO UPDATE SET
       book_num = EXCLUDED.book_num,
