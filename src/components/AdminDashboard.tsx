@@ -368,7 +368,7 @@ export default function AdminDashboard() {
     setEditingChapter({
       entrega_num: maxNum + 1,
       book_num: maxNum >= 14 ? 2 : 1,
-      book_title: maxNum >= 14 ? "El potrero de las piedras" : "Baudilio",
+      book_title: maxNum >= 14 ? "La carpeta azul" : "Baudilio",
       chapter_label: `Capítulo ${maxNum >= 14 ? maxNum - 13 : maxNum}`,
       title: "",
       subtitle: "",
@@ -510,7 +510,7 @@ export default function AdminDashboard() {
       if (waStyle === "primos") {
         return `Primos, ¿cómo están?\n\nHoy quiero compartir con ustedes *La libreta de Baudilio*: una novela por entregas que nace de nuestra tierra de oriente, de Asunción Mita, de la gente que sale de su pueblo con casi nada y de esas casas de familia donde la mesa siempre se estira para que quepa uno más.\n\n*Todos los martes a las 8:00 a.m.* saldrán dos capítulos nuevos (la Entrega 1 ya está abierta y se lee en 4 minutos).\n\nEntren a ver la portada ilustrada y comiencen a leer aquí:\n${trackedUrl}\n\n¡Un abrazo grande a todos!`;
       }
-      return `*La libreta de Baudilio · Novela por entregas de Moris Polanco*\n\n«Hay preguntas que llegan a la hora exacta en que a uno ya se le acabaron las ganas de mentir.»\n\nDos capítulos nuevos cada martes a las 8:00 a.m. Descubre la portada ilustrada, la serie de 9 libros y lee gratis la Entrega 1 aquí:\n${trackedUrl}`;
+      return `*La libreta de Baudilio · Novela por entregas de Moris Polanco*\n\n«Hay preguntas que llegan a la hora exacta en que a uno ya se le acabaron las ganas de mentir.»\n\nDos capítulos nuevos cada martes a las 8:00 a.m. Descubre la portada ilustrada, la serie de 5 novelas y lee gratis la Entrega 1 aquí:\n${trackedUrl}`;
     }
     if (!selectedWaChapter) return trackedUrl;
     if (waStyle === "primos") {
@@ -1665,7 +1665,7 @@ export default function AdminDashboard() {
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#8C4A27] text-white hover:bg-[#733B1E]"
                     >
                       <Plus className="w-4 h-4" />
-                      Nueva entrega (Libro 2+)
+                      Nueva entrega (Volumen II+)
                     </button>
                     </div>
                   </div>

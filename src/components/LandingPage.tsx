@@ -369,7 +369,7 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
               Entregas
             </a>
             <a href="#serie" className={`hover:opacity-75 transition ${themeClasses.muted}`}>
-              La Serie (9 libros)
+              La Serie (5 novelas)
             </a>
             <a href="#suscripcion" className={`hover:opacity-75 transition ${themeClasses.muted}`}>
               Avisos de martes
@@ -671,7 +671,7 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
         </div>
       </section>
 
-      {/* MAPA DE LA SERIE (9 LIBROS) */}
+      {/* MAPA DE LA SERIE (5 NOVELAS) */}
       <section id="serie" className={`border-t py-14 sm:py-16 ${themeClasses.divider}`}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-8">
@@ -679,10 +679,10 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
               <Library className="w-3.5 h-3.5" /> Proyecto editorial completo
             </p>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold">
-              La Serie: 9 novelas de <em>La libreta de Baudilio</em>
+              La Serie: 5 novelas de <em>La libreta de Baudilio</em>
             </h2>
             <p className={`mt-2.5 text-sm sm:text-base leading-relaxed ${themeClasses.muted}`}>
-              Tras la novela fundacional, los libros 2 al 9 acompañan a Baudilio constructor entre los 45 y los 55 años (2007–2017): pleitos de linderos, hoteles, trámites imposibles y batallas cotidianas donde siempre gana el que cambia la conversación.
+              Tras la novela fundacional, los volúmenes II al V acompañan a Baudilio constructor entre los 45 y los 55 años (2007–2017): los papeles, las deudas, los favores y el precio de cumplir la palabra dada.
             </p>
           </div>
 
@@ -697,7 +697,7 @@ export default function LandingPage({ chapters, settings }: LandingPageProps) {
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className={`font-semibold uppercase tracking-wider ${themeClasses.accent}`}>
-                      Libro {book.num} · {book.period}
+                      Volumen {book.num} · {book.period}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${

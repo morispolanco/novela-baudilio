@@ -10,7 +10,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   store_enabled: true,
   store_title: "Edición completa y catálogo de Editorial Arjé",
   store_description:
-    "Explora las obras de Moris Polanco y reserva la edición completa de Baudilio cuando concluya la temporada en el blog.",
+    "Explora las obras de Moris Polanco y reserva la edición completa de Baudilio (Volumen I) cuando concluya la temporada en el blog.",
   store_url: "https://payhip.com/EditorialArje",
   store_price: "US$4.99",
   promo_enabled: false,
@@ -30,74 +30,38 @@ export const SERIES_ROADMAP: SeriesBook[] = [
   },
   {
     num: 2,
-    title: "El potrero de las piedras",
-    period: "2007 · 45 años",
-    setting: "Asunción Mita",
+    title: "La carpeta azul",
+    period: "2007–2008 · 45–46 años",
+    setting: "Asunción Mita, Hotel La Asunción",
     summary:
-      "Al comprar el pedregal para su primer hotel, un agrimensor mañoso, un alcalde sonriente y un terrateniente intentan quitarle la tierra. Baudilio responde con su carpeta azul.",
+      "Los papeles: la mafia de linderos de Castañeda contra el primer hotel y, ya abierto, el maletín sellado de un huésped que se esfuma del cuarto doce.",
     status: "Próximamente",
   },
   {
     num: 3,
-    title: "El huésped del cuarto doce",
-    period: "2008 · 46 años",
-    setting: "Hotel La Asunción",
+    title: "La cuenta del viernes",
+    period: "2009–2011 · 47–49 años",
+    setting: "Segundo hotel, Asunción Mita y Capital",
     summary:
-      "Un contador capitalino llega sin equipaje una noche de lluvia y desaparece dejando un maletín. Al amanecer, dos desconocidos de modales finos llegan a preguntar por él.",
+      "Las deudas: un crédito congelado en semana crítica de planilla mientras doña Vicenta agoniza, y la clausura fabricada contra uno de los «cinco Baudilios» en la capital.",
     status: "Próximamente",
   },
   {
     num: 4,
-    title: "La cuenta del viernes",
-    period: "2009 · 47 años",
-    setting: "Asunción Mita y Jutiapa",
+    title: "La frontera del compadre",
+    period: "2012–2013 · 50–51 años",
+    setting: "Carretera, San Cristóbal y Asunción Mita",
     summary:
-      "Un distribuidor le congela el crédito justo en semana de planilla mientras doña Vicenta empieza a apagarse. Cinco días contrarreloj para pagar el viernes sin fallarle a nadie.",
+      "Los favores: un furgón retenido en aduana con contrabando ajeno y el condominio del compadre René que vende lotes sin agua ni escrituras.",
     status: "Próximamente",
   },
   {
     num: 5,
-    title: "El trámite imposible",
-    period: "2011 · 49 años",
-    setting: "Ciudad de Guatemala",
-    summary:
-      "Uno de los «cinco Baudilios» enfrenta una clausura arbitraria. Baudilio vuelve a la república de papel capitalina para desarmar al inspector con su propio reglamento.",
-    status: "Próximamente",
-  },
-  {
-    num: 6,
-    title: "La frontera de noche",
-    period: "2012 · 50 años",
-    setting: "Carretera hacia San Cristóbal",
-    summary:
-      "El sobrino trailero de Anselmo queda atrapado en una red de contrabando involuntario en la frontera. Baudilio negocia en la madrugada usando su reputación en la carretera.",
-    status: "Próximamente",
-  },
-  {
-    num: 7,
-    title: "El condominio del compadre",
-    period: "2013 · 51 años",
-    setting: "Asunción Mita",
-    summary:
-      "En pleno auge de las remesas, el compadre René reaparece con un lujoso proyecto inmobiliario que esconde una estafa de lotes sin agua ni escrituras.",
-    status: "Próximamente",
-  },
-  {
-    num: 8,
-    title: "El candidato del parque",
-    period: "2015 · 53 años",
-    setting: "Asunción Mita",
-    summary:
-      "Un candidato forastero bloquea los permisos del centro comercial. Por primera vez, Baudilio y su hija abogada unen fuerzas para auditarlo delante de todo el pueblo.",
-    status: "Próximamente",
-  },
-  {
-    num: 9,
     title: "La acera del aeropuerto",
-    period: "2016–2017 · 54–55 años",
+    period: "2015–2017 · 53–55 años · Epílogo 2027",
     setting: "Asunción Mita y Aeropuerto",
     summary:
-      "La defensa final del centro comercial, el relevo del hijo menor en la obra y la despedida del hijo mayor hacia el Norte que cierra el círculo hasta la tarde con Diego en 2027.",
+      "La palabra dada y el precio de cumplirla: el asedio político al centro comercial, el embargo, el relevo del hijo menor y la despedida del hijo mayor hacia el Norte.",
     status: "Próximamente",
   },
 ];

@@ -41,7 +41,7 @@ export const DEFAULT_LANDING_CONFIG: LandingPageConfig = {
     "El corredor de Asunción Mita al atardecer con hamaca, libreta, café y el volcán Suchitán al fondo",
   hero_caption:
     "El corredor de Asunción Mita al caer la tarde · Volcán Suchitán al fondo.",
-  hero_badge: "Lectura gratuita · 14 capítulos (2 cada martes) · Libro 1 de 9",
+  hero_badge: "Lectura gratuita · 14 capítulos (2 cada martes) · Volumen I de 5",
   hero_video_url: "https://youtu.be/cxwL-QXH0r8",
   scenes_eyebrow: "El viaje de Baudilio Barrera",
   scenes_title: "Una vida contada en tres estaciones: el camino, la caída y el regreso",

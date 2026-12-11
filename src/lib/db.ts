@@ -275,6 +275,20 @@ export async function ensureDatabaseReady(): Promise<void> {
         AND schedule_banner = 'Nueva entrega todos los martes a las 8:00 a.m. · Desde el 8 de diciembre'
     `;
 
+    await sql`
+      UPDATE chapters
+      SET next_teaser = 'Próxima temporada · Volumen II: La carpeta azul (2007–2008). Los papeles: la pelea por los linderos del primer hotel y el maletín sellado del huésped del cuarto doce.',
+          body = REPLACE(
+            body,
+            'Muy pronto abrimos el Libro 2 de la serie: El potrero de las piedras —la historia real de lo que pasó durante aquellos tres meses en que medio pueblo vio a Baudilio hacer cola con su carpeta azul frente a la municipalidad.',
+            'Muy pronto abrimos el Volumen II de la serie: La carpeta azul (2007–2008) —la historia de la pelea por los linderos del potrero contra Castañeda y del maletín sellado que un huésped dejó en el cuarto doce.'
+          ),
+          updated_at = NOW()
+      WHERE entrega_num = 14
+        AND (next_teaser LIKE '%El potrero de las piedras%' OR body LIKE '%El potrero de las piedras%')
+    `;
+
+
     const oldToNewTeaserPairs: Array<[string, string]> = [
       [
         "Entrega 2 · El niño que vendía jocotes en la parada (Martes 15 de diciembre):",

@@ -593,7 +593,7 @@ export default function ReaderApp({
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => setSeriesOpen(true)}
-              aria-label="Ver la serie de 9 libros"
+              aria-label="Ver la serie de 5 novelas"
               className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium transition hover:opacity-80 ${themeClasses.pill}`}
             >
               <Library className="w-3.5 h-3.5" />
@@ -1216,7 +1216,7 @@ export default function ReaderApp({
               Índice de entregas
             </button>
             <button onClick={() => setSeriesOpen(true)} className="hover:underline">
-              La Serie (9 libros)
+              La Serie (5 novelas)
             </button>
             <Link href="/admin" className="opacity-60 hover:opacity-100 hover:underline">
               Acceso editorial
@@ -1288,7 +1288,7 @@ export default function ReaderApp({
         </div>
       )}
 
-      {/* Modal: La Serie de 9 libros */}
+      {/* Modal: La Serie de 5 novelas */}
       {seriesOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
@@ -1298,9 +1298,9 @@ export default function ReaderApp({
           <div className={`relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border p-6 shadow-2xl ${themeClasses.page} ${themeClasses.divider}`}>
             <div className="flex items-center justify-between pb-4 mb-5 border-b border-current/10">
               <div>
-                <h2 className="font-serif text-2xl font-bold">La Serie · 9 novelas</h2>
+                <h2 className="font-serif text-2xl font-bold">La Serie · 5 novelas</h2>
                 <p className={`text-xs mt-0.5 ${themeClasses.muted}`}>
-                  Las batallas de Baudilio Barrera entre los 45 y los 55 años en Asunción Mita
+                  Cinco novelas sobre el origen y la década de batalla (2007–2017) de Baudilio Barrera
                 </p>
               </div>
               <button
@@ -1319,7 +1319,7 @@ export default function ReaderApp({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                     <h3 className="font-serif font-bold text-base">
-                      Libro {book.num}. {book.title}
+                      Volumen {book.num}. {book.title}
                     </h3>
                     <span
                       className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium ${
