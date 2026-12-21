@@ -41,6 +41,10 @@ import { SERIES_ROADMAP } from "@/data/series-roadmap";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import ExternalAudioPlayer from "@/components/ExternalAudioPlayer";
 import { getDefaultChapterImage, resolveChapterImage } from "@/lib/image-url";
+import {
+  downloadMarkdown,
+  exportNovelToMarkdown,
+} from "@/lib/md-export";
 
 type ThemeMode = "papel" | "sepia" | "noche";
 
@@ -492,6 +496,18 @@ export default function ReaderApp({
     } catch {
       // ignore
     }
+  };
+
+  const handleExportMarkdown = () => {
+    if (!chapters.length) return;
+    clickedShareRef.current = true;
+    sendTrack(false);
+    const md = exportNovelToMarkdown(chapters, settings);
+    const slug = (settings.site_title || "la-libreta-de-baudilio")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+    downloadMarkdown(md, `${slug}.md`);
   };
 
   const handleBuyClick = () => {
@@ -1005,6 +1021,13 @@ export default function ReaderApp({
                     >
                       {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
                       {copied ? "Enlace copiado" : "Copiar enlace"}
+                    </button>
+                    <button
+                      onClick={handleExportMarkdown}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition border border-current/30 hover:bg-current/5"
+                    >
+                      <Download className="w-4 h-4" />
+                      Exportar novela (.md)
                     </button>
                   </div>
                 </section>
