@@ -2,10 +2,11 @@ import type { Chapter, SiteSettings } from "@/types";
 
 /**
  * Genera el contenido de la novela en texto plano (TXT),
- * con solo las partes literarias: nota, prólogo, capítulos y epílogo.
+ * con SOLO el cuerpo literario de cada entrega publicada.
  *
- * No incluye índice de entregas, comentarios, reacciones ni metadatos
- * de publicación: solo el cuerpo literario de cada entrega publicada.
+ * No incluye encabezados de entrega ("Entrega 2 · Capítulo 1..."),
+ * ni títulos de capítulo, ni "NOTA DEL AUTOR", ni epígrafes,
+ * ni comentarios ni metadatos de publicación.
  */
 export function exportNovelToTxt(
   chapters: Chapter[],
@@ -20,51 +21,26 @@ export function exportNovelToTxt(
 
   const lines: string[] = [];
 
-  // Encabezado
-  lines.push("=".repeat(60));
+  // Encabezado mínimo del archivo
   lines.push(siteTitle);
   lines.push(`Novela por entregas de ${author}`);
-  lines.push(`Exportado el ${new Date().toLocaleDateString("es-GT")}`);
-  lines.push("=".repeat(60));
   lines.push("");
-  lines.push("Partes incluidas: Nota del autor, Prólogo, Capítulos, Epílogo");
-  lines.push("");
-  lines.push("-".repeat(60));
+  lines.push("=".repeat(40));
   lines.push("");
 
-  // Cada entrega
+  // Solo el cuerpo literario de cada entrega publicada
   for (const ch of ordered) {
-    lines.push(`Entrega ${ch.entrega_num} · ${ch.chapter_label || ""}`);
+    const body = (ch.body || "").trim();
+    if (!body) continue;
+    lines.push(body);
     lines.push("");
-    lines.push(ch.title);
     lines.push("-".repeat(40));
-    lines.push("");
-
-    if (ch.intro_note) {
-      lines.push("NOTA DEL AUTOR");
-      lines.push(ch.intro_note);
-      lines.push("");
-    }
-
-    if (ch.epigraph) {
-      lines.push(`> ${ch.epigraph}`);
-      lines.push("");
-    }
-
-    if (ch.body) {
-      lines.push(ch.body.trim());
-      lines.push("");
-    }
-
-    lines.push("-".repeat(60));
     lines.push("");
   }
 
-  // Colofón
-  lines.push("=".repeat(60));
+  lines.push("=".repeat(40));
   lines.push("Fin de la novela");
   lines.push(`Todos los derechos reservados a ${author}.`);
-  lines.push("=".repeat(60));
 
   return lines.join("\n");
 }
