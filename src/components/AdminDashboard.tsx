@@ -47,7 +47,7 @@ import {
 import { Chapter, CommentRow, SiteSettings, SubscriberRow, VisitRow } from "@/types";
 import ExternalAudioPlayer from "@/components/ExternalAudioPlayer";
 import { getDefaultImageEditPrompt, normalizeExternalImageUrl, resolveChapterImage } from "@/lib/image-url";
-import { downloadMarkdown, exportNovelToMarkdown } from "@/lib/md-export";
+import { downloadTxt, exportNovelToTxt } from "@/lib/txt-export";
 import { DEFAULT_LANDING_CONFIG, LandingPageConfig, mergeLandingConfig } from "@/types/landing";
 
 type AdminTab = "analitica" | "entregas" | "exportar" | "whatsapp" | "ajustes";
@@ -471,12 +471,12 @@ export default function AdminDashboard() {
     }
     setExporting(true);
     try {
-      const md = exportNovelToMarkdown(chapters, settings);
+      const txt = exportNovelToTxt(chapters, settings);
       const slug = (settings.site_title || "la-libreta-de-baudilio")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "");
-      downloadMarkdown(md, `${slug}.md`);
+      downloadTxt(txt, `${slug}.txt`);
       showToast(
         `Novela exportada: ${chapters.length} entrega${
           chapters.length > 1 ? "s" : ""
@@ -2027,7 +2027,7 @@ export default function AdminDashboard() {
                 Exportar novela completa
               </h2>
               <p className="text-xs text-[#6B5F52]">
-                Genera un archivo Markdown (.md) con todas las entregas de la
+                Genera un archivo de texto (.txt) con todas las entregas de la
                 novela, listas para leer fuera de línea o editar en cualquier
                 procesador de texto.
               </p>
@@ -2061,7 +2061,7 @@ export default function AdminDashboard() {
                 ) : (
                   <>
                     <Download className="w-4 h-4" />
-                    Descargar novela (.md)
+                    Descargar novela (.txt)
                   </>
                 )}
               </button>
