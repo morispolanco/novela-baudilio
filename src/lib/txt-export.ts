@@ -46,7 +46,6 @@ export function exportNovelToTxt(
     if (!body) continue;
     lines.push(body);
     lines.push("");
-    lines.push("-".repeat(40));
     lines.push("");
   }
 
