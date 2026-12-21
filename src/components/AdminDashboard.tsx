@@ -47,9 +47,10 @@ import {
 import { Chapter, CommentRow, SiteSettings, SubscriberRow, VisitRow } from "@/types";
 import ExternalAudioPlayer from "@/components/ExternalAudioPlayer";
 import { getDefaultImageEditPrompt, normalizeExternalImageUrl, resolveChapterImage } from "@/lib/image-url";
+import { downloadMarkdown, exportNovelToMarkdown } from "@/lib/md-export";
 import { DEFAULT_LANDING_CONFIG, LandingPageConfig, mergeLandingConfig } from "@/types/landing";
 
-type AdminTab = "analitica" | "entregas" | "whatsapp" | "ajustes";
+type AdminTab = "analitica" | "entregas" | "exportar" | "whatsapp" | "ajustes";
 type ContentSubTab = "capitulos" | "comentarios" | "suscriptores";
 type RangeKey = "today" | "7d" | "30d" | "all";
 
@@ -137,6 +138,7 @@ export default function AdminDashboard() {
   const [newPin, setNewPin] = useState("");
   const [loadingData, setLoadingData] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState<string>("");
 
   const [ignoreMyDevice, setIgnoreMyDevice] = useState<boolean>(false);
@@ -458,6 +460,33 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleExportNovel = () => {
+    if (!chapters.length) {
+      showToast("No hay entregas para exportar.");
+      return;
+    }
+    if (!settings) {
+      showToast("No se cargaron los ajustes del sitio.");
+      return;
+    }
+    setExporting(true);
+    try {
+      const md = exportNovelToMarkdown(chapters, settings);
+      const slug = (settings.site_title || "la-libreta-de-baudilio")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+      downloadMarkdown(md, `${slug}.md`);
+      showToast(
+        `Novela exportada: ${chapters.length} entrega${
+          chapters.length > 1 ? "s" : ""
+        }.`,
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -657,8 +686,9 @@ export default function AdminDashboard() {
               label: `2. Entregas y Comunidad (${chapters.length})`,
               icon: BookOpen,
             },
-            { id: "whatsapp", label: "3. Enlaces WhatsApp", icon: Share2 },
-            { id: "ajustes", label: "4. Negocio, GA4 y Respaldo", icon: Settings },
+            { id: "exportar", label: "3. Exportar Novela", icon: Download },
+            { id: "whatsapp", label: "4. Enlaces WhatsApp", icon: Share2 },
+            { id: "ajustes", label: "5. Negocio, GA4 y Respaldo", icon: Settings },
           ].map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -1986,6 +2016,55 @@ export default function AdminDashboard() {
                   Abrir en WhatsApp
                 </a>
               </div>
+            </div>
+          </div>
+        )}
+
+        {tab === "exportar" && settings && (
+          <div className="bg-white rounded-2xl border border-[#E6DDD0] p-5 sm:p-6 space-y-5">
+            <div>
+              <h2 className="font-serif font-bold text-lg">
+                Exportar novela completa
+              </h2>
+              <p className="text-xs text-[#6B5F52]">
+                Genera un archivo Markdown (.md) con todas las entregas de la
+                novela, listas para leer fuera de línea o editar en cualquier
+                procesador de texto.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 mb-1">
+              <span className="text-xs font-semibold text-[#6B5F52]">
+                Entregas a incluir: {chapters.length}
+              </span>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#F3EDE3] text-[#4C3E32]">
+                Ordenadas por entrega
+              </span>
+            </div>
+
+            <div className="rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] p-4 space-y-3">
+              <p className="text-xs text-[#6B5F52]">
+                El archivo incluirá el título, el autor, un índice de entregas
+                y cada capítulo con su epígrafe, cuerpo literario, cita y
+                pregunta de «La libreta abierta».
+              </p>
+              <button
+                onClick={handleExportNovel}
+                disabled={exporting}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-[#8C4A27] text-white hover:bg-[#733B1E] transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {exporting ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    Generando...
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-4 h-4" />
+                    Descargar novela (.md)
+                  </>
+                )}
+              </button>
             </div>
           </div>
         )}
