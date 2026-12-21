@@ -1,6 +1,18 @@
 import type { Chapter, SiteSettings } from "@/types";
 
 /**
+ * Elimina los marcadores de encabezado Markdown ("### ") al inicio de cada
+ * línea, dejando solo el texto. Así el archivo TXT queda limpio sin "### Nota
+ * del lector", "### Prólogo", etc.
+ */
+function stripMarkdownHeaders(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => line.replace(/^###\s*/, ""))
+    .join("\n");
+}
+
+/**
  * Genera el contenido de la novela en texto plano (TXT),
  * con SOLO el cuerpo literario de cada entrega publicada.
  *
@@ -30,7 +42,7 @@ export function exportNovelToTxt(
 
   // Solo el cuerpo literario de cada entrega publicada
   for (const ch of ordered) {
-    const body = (ch.body || "").trim();
+    const body = stripMarkdownHeaders(ch.body || "").trim();
     if (!body) continue;
     lines.push(body);
     lines.push("");
